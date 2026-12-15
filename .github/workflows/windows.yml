@@ -23,3 +23,6 @@ jobs:
       - name: 模拟测试 · Test without live input
         shell: powershell
         run: .\scripts\Test.ps1
+      - name: Android 调度与窗口控制 · Android core tests
+        shell: powershell
+        run: .\android\Test.ps1 -Jdk $env:JAVA_HOME_17_X64

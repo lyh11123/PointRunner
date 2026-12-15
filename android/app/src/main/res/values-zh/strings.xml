@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">PointRunner 多点连点器</string>
+    <string name="service_description">显示悬浮条，在前台应用中点按你选择的位置。通过窗口事件检测应用切换，不读取屏幕文字，不联网。自动手势可能中断手动触摸。在此关闭服务即可撤销授权。</string>
+</resources>

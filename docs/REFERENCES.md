@@ -48,11 +48,11 @@ These P/Invoke layouts and message definitions were also checked for release. Th
 | [WM_APP](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-app) | [Main.cs](../src/Main.cs) 通知已运行实例显示编辑器。 | A private message asks the running instance to show its editor. |
 | [WNDCLASSW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-wndclassw) · [WNDPROC](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nc-winuser-wndproc) · [RegisterClassW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerclassw) | [WeixinLayersTests.cs](../test/WeixinLayersTests.cs) 注册测试用窗口类并记录消息。 | The test registers a window class and uses its callback to record messages. |
 
-## 后续平台调研 / Research for proposed platforms
+## Android 与 Linux / Android and Linux
 
-下列资料用于评估[路线图](ROADMAP.md)中的原型。v1.0.0 仅支持 Windows。
+[安卓预览版](../android/README.md)使用无障碍服务。测试结论、构建工具和第三方说明分别见[验证记录](../android/TESTING.md)、[构建指南](../android/BUILD.md)、[依赖与版权](../THIRD_PARTY_NOTICES.md)。Linux 仍处于调研阶段。
 
-These sources inform the prototypes in the [roadmap](ROADMAP.md). Version 1.0.0 supports Windows only.
+The [Android preview](../android/README.md#english) uses an accessibility service. See [validation](../android/TESTING.md), [build tools](../android/BUILD.md) and [third-party notices](../THIRD_PARTY_NOTICES.md). Linux is in the research phase.
 
 | 官方资料 / Official sources | 调研问题 | Research question |
 | --- | --- | --- |
@@ -60,3 +60,15 @@ These sources inform the prototypes in the [roadmap](ROADMAP.md). Version 1.0.0 
 | Google Play · [Use of the AccessibilityService API](https://support.google.com/googleplay/android-developer/answer/10964491?hl=en) | 用户编排的固定操作受哪些限制？上架前需完成哪些披露、同意和申报流程？ | What limits apply to user-defined sequences, and what disclosures, consent and declarations would distribution require? |
 | X.Org · [XTEST Extension Library](https://www.x.org/releases/current/doc/libXtst/xtestlib.html) | X11 会话能否模拟指针移动和按键，并在停止时正确释放按键？ | Can an X11 session simulate pointer movement and button events and release any held button on stop? |
 | XDG Desktop Portal · [RemoteDesktop](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html) · [GlobalShortcuts](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html) | Wayland 桌面能否分别授权指针控制和全局停止热键？ | Can a Wayland desktop grant pointer control and bind a global stop shortcut through separate portal sessions? |
+
+## 项目文档与测试组织 / Documentation and test organization
+
+下列项目仅用于了解开源项目的文档和测试管理方法。没有将其源码、图像或文档段落纳入 PointRunner。
+
+These projects informed documentation and testing practices. No code, images or passages were copied into PointRunner from them.
+
+- [Genymobile / scrcpy](https://github.com/Genymobile/scrcpy#readme) · 分平台入口和使用说明 / Platform-specific entry points and usage
+- [Microsoft / PowerToys](https://github.com/microsoft/PowerToys/releases) · 分版本下载和完整性校验 / Per-release downloads and verification
+- [AutoHotkey](https://github.com/AutoHotkey/AutoHotkey#readme) · 区分用户使用、构建和支持渠道 / Separate usage, building and support
+- [Android / Now in Android](https://github.com/android/nowinandroid#testing) · 区分本地与设备测试 / Local versus device tests
+- [Android testing strategies](https://developer.android.com/training/testing/fundamentals/strategies) · [Robolectric](https://developer.android.com/training/testing/local-tests/robolectric) · [UI Automator](https://developer.android.com/training/testing/other-components/ui-automator) · 测试分层与跨应用测试方法。本版设备脚本使用 adb-shell。 / Test selection and external UI control. The device script uses adb-shell.

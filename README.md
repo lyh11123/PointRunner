@@ -1,20 +1,28 @@
 # PointRunner · 多点连点器
 
-**简体中文** · [English](README.en.md)　|　[下载 Windows 版](https://github.com/lyh11123/PointRunner/releases/download/v1.0.0/PointRunner-v1.0.0-windows.zip) · [校验值](https://github.com/lyh11123/PointRunner/releases/download/v1.0.0/SHA256SUMS.txt) · [版本记录](CHANGELOG.md)
+**简体中文** · [English](README.en.md)　|　[使用说明](使用说明.txt) · [版本记录](CHANGELOG.md) · [平台计划](#平台计划) · [技术参考](#技术参考) · [反馈问题](CONTRIBUTING.md)
 
-把一组重复的点击交给指定窗口，让鼠标留给自己用。PointRunner 是 Windows 免安装小工具。你可以逐点设定动作和等待时间，让其中几步重复执行，随时暂停或停止。
+PointRunner 按你记录的顺序和间隔自动点击。Windows 版默认在后台向指定窗口发送点击，鼠标留给你用。**窗口被遮挡时继续，最小化时暂停**。
 
-**v1.0.0** · Windows 10 / 11（64 位）· .NET Framework 4.8 或更高的 4.x 版本 · 简体中文界面 · [MIT](LICENSE)
+Windows 每一步都能单独设置左键、右键或双击，以及执行次数、间隔和等待时间。可以只循环其中几步，也可以重复整套方案。
+
+**[下载 Windows 版 v1.0.0（免安装 ZIP）](https://github.com/lyh11123/PointRunner/releases/download/v1.0.0/PointRunner-v1.0.0-windows.zip)** · [SHA-256 校验值](https://github.com/lyh11123/PointRunner/releases/download/v1.0.0/SHA256SUMS.txt) · [所有版本](https://github.com/lyh11123/PointRunner/releases)
+
+Windows 10 / 11（64 位）· .NET Framework 4.8 或更高的 4.x 版本 · 简体中文界面 · [MIT](LICENSE)
+
+**[下载 Android 预览版 0.1.0（签名 APK）](https://github.com/lyh11123/PointRunner/releases/download/android-v0.1.0/PointRunner-android-v0.1.0.apk)** · [SHA-256 校验值](https://github.com/lyh11123/PointRunner/releases/download/android-v0.1.0/SHA256SUMS.txt) · [安卓使用说明](android/README.md)
+
+Android 8.0 起 · 简体中文和英语 · 需要手动开启无障碍服务。**只在前台点按，会占用手机触摸输入。**
 
 ![在独立测试窗口中设置点击次数、间隔与完成后等待](docs/img/bound.png)
 
-## 第一次运行
+## 在 Windows 上试跑一轮
 
-1. 下载上方的 Windows 压缩包，完整解压到可写目录，双击 `PointRunner.exe`。请勿直接在压缩包中运行。程序启动时不会自动连点。
+1. Windows 可执行文件未签名。建议先按[校验步骤](docs/BUILD.md)核对 ZIP 的 SHA-256，再完整解压到可写目录，双击 `PointRunner.exe`。启动时不会自动连点。
 2. 打开一个可以安全测试的窗口。点 **绑定并取点**，把鼠标移到目标窗口的内容区。第一次按 **F6** 只绑定窗口。
 3. 将鼠标依次移到各按钮上，每处按一次 **F6**。取点时不会点击。按 **F9** 返回编辑器。
-4. 选中一步，点 **试点一次**。这会实际发送一次动作，请确认目标软件有响应。建议先运行一轮。
-5. 按 **F8** 开始，编辑器会收起。再次按 **F8** 暂停或继续，按 **F9** 停止。可从任务栏返回编辑器。
+4. 选中一步，点 **试点一次**。这会实际发送一次动作。确认目标软件有响应后，从任务栏打开编辑器，将 **整套循环** 设为 1 轮，取消勾选 **一直循环**。
+5. 按 **F8** 开始，编辑器会收起。再次按 **F8** 暂停或继续，按 **F9** 停止。运行中切回编辑器也会暂停。
 
 | 全局快捷键 | 取点时 | 运行时 |
 | --- | --- | --- |
@@ -36,19 +44,58 @@
 
 - **移动或遮挡**　窗口内坐标随窗口移动。即使被完全遮挡，后台任务仍会继续。
 - **最小化或窗口变化**　目标关闭、隐藏、标题或尺寸改变，或者控件无法确认时，程序会暂停并提示。启动软件后需重新绑定窗口。
-- **兼容性**　后台模式向窗口发送消息，部分游戏、网页或自绘控件可能忽略。发送计数只统计完整发出的动作，实际效果请看目标程序。详见 [Windows 消息机制](docs/REFERENCES.md)。
+- **计数增加，目标没反应**　浮窗只统计完整发出的动作。部分游戏、网页或自绘控件会忽略后台消息，请用「试点一次」确认实际效果。
 - **旧版方案**　橙色前台模式会移动真实指针。可把目标摆回原来的位置，再点「转为后台副本」。转换后请重新核对点位。
 
 > 同一窗口内切换聊天、滚动页面或更换标签页时，标题和尺寸可能不变。开始前请确认按钮位置，避开发送、支付、删除等操作。F9 无法撤回已经发出的动作。
 
-## 本地数据与更新
+## Windows 方案与更新
 
 方案保存在程序旁的 `plans.xml`，上一版保存在 `plans.xml.bak`。其中可能包含应用名、自定义名称、坐标及时间参数。请勿公开上传。新版解压到独立目录后，可先关闭程序，再复制自己的方案文件并重新绑定。程序没有内置遥测或上传功能。
 
-## 文档和开发
+## 安卓版怎么用
 
-- [中英文使用说明](使用说明.txt) · [构建与六组测试](docs/BUILD.md) · [贡献及问题反馈](CONTRIBUTING.md)
-- [技术参考与公开链接](docs/REFERENCES.md) · [第三方代码和版权说明](THIRD_PARTY_NOTICES.md)
-- [Android 和 Linux 路线图](docs/ROADMAP.md) · 目前仅提供 Windows 版本。
+打开 PointRunner，阅读权限说明，手动启用服务。点「显示悬浮条」，切到目标应用。每点一次「取点」再轻触一个位置。进入「设置」调整各点等待时间和轮数，先跑一轮。0 轮表示持续执行。
+
+<img alt="简体中文主页" src="android/docs/home-zh.png" width="210"> <img alt="两点两轮设置" src="android/docs/delays.png" width="210"> <img alt="测试页收到 ABAB" src="android/docs/two-rounds.png" width="210">
+
+[Android 9 虚拟机实测](android/TESTING.md)收到了 A、B、A、B 四次点按。另有 43 项 Java 检查和 3 项 Android 15 框架界面测试。尚未用实体手机验证。
+
+应用不联网，不读取聊天文字。检测到切换应用时会停止并清空点位。系统事件可能延迟，同一应用内切换界面也可能改变按钮位置。请避开支付、发送、删除等操作。详见[安卓构建指南](android/BUILD.md)。
+
+## 平台计划
+
+Windows 正式版和安卓预览版分别维护。具体测试场景见[路线图](docs/ROADMAP.md)。
+
+| 平台 | 下一步 |
+| --- | --- |
+| Windows | 增加自定义快捷键。把窗口移到缩放比例不同的显示器上，测试点击能否落在原控件上。 |
+| Android | 用不同品牌、屏幕密度和系统版本的实体手机验证悬浮条、手势取消和熄屏停止。后续评估多套方案。 |
+| Linux | 分别评估 X11 和 Wayland 下的前台操作。X11 测试 [XTEST](https://www.x.org/releases/current/doc/libXtst/xtestlib.html)，Wayland 测试通过 [RemoteDesktop](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html) 申请指针控制、通过 [GlobalShortcuts](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html) 绑定停止键。 |
+
+后续还计划支持跨设备迁移方案。保留步骤顺序、局部循环和等待时间，只需在新设备上重新取点。
+
+## 技术参考
+
+- [RunnerService.java](android/app/src/main/java/io/github/lyh11123/pointrunner/RunnerService.java) 使用 Android 的 [AccessibilityService](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) 发送手势，按[手势回调](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService.GestureResultCallback)区分完成和取消。
+- [WindowTarget.cs](src/WindowTarget.cs) 用 [ChildWindowFromPointEx](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-childwindowfrompointex) 逐层查找接收点击的控件，再通过 [PostMessageW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-postmessagew) 把消息放入队列。Windows 不会等待目标处理完消息才返回。
+- [Main.cs](src/Main.cs) 用 [RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey) 注册全局快捷键。F8 或 F9 注册失败时，[编辑器](src/BindingUI.cs) 会阻止启动任务。请先释放冲突的快捷键，再重启 PointRunner。
+
+[完整接口清单与代码位置](docs/REFERENCES.md) · [贡献指南](CONTRIBUTING.md) · [提交问题](https://github.com/lyh11123/PointRunner/issues)
+
+## Windows 构建与测试
+
+在仓库根目录用 Windows PowerShell 5.1 运行以下命令，生成 `bin\PointRunner.exe` 并运行两组默认测试，检查动作顺序、计时与方案存取。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\src\Build.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
+```
+
+如需验证窗口定位和热键冲突，请保持桌面解锁，在第二条命令末尾加 `-Interactive`。这会在独立测试窗口中额外运行四组测试。详见[构建、测试与打包](docs/BUILD.md)。
+
+## 许可与分发
+
+分发本软件的副本或实质性部分时，请保留 [LICENSE](LICENSE) 中的版权和许可声明。Windows 发行包使用系统已有的 .NET Framework，未捆绑第三方 DLL 或 NuGet 包。图标由项目的 [IconDesign.cs](src/IconDesign.cs) 绘制。接口文档、构建工具和素材的来源见[第三方声明](THIRD_PARTY_NOTICES.md)。
 
 Copyright (c) 2026 lyh11123 · [MIT 英文原文](LICENSE) · [中文说明](LICENSE.zh-CN.md)

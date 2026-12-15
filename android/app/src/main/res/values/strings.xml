@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">PointRunner</string>
+    <string name="service_description">Show tap controls and tap your chosen positions in the foreground app. Uses window change events to stop on app switches. Does not access screen text or the internet. Gestures may interrupt touch input. Disable this service here to revoke access.</string>
+</resources>

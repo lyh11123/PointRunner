@@ -1,10 +1,10 @@
 # 第三方代码与版权说明 · Third-party notices
 
-**PointRunner · 多点连点器 v1.0.0**
+**PointRunner · 多点连点器 | Windows v1.0.0 · Android 0.1.0**
 
 Copyright (c) 2026 lyh11123 · [MIT](LICENSE) · [中文说明](LICENSE.zh-CN.md)
 
-## 审查范围 / Scope
+## Windows 审查范围 / Windows scope
 
 本次检查了发布源码中的 C#、XAML、清单、图标生成代码、测试、构建脚本、工作流和发行包清单。项目在 OpenAI Codex 辅助下开发。根据开发记录和本次检查，未发现从第三方仓库或文章直接复制或改写后纳入发行包的实现代码，也没有随包分发的第三方 DLL 或 NuGet 包。此结论限于可核对的项目记录与文件。
 
@@ -23,7 +23,19 @@ The review covers the released C#, XAML, manifest, icon generator, tests, build 
 
 - [Pointer.ico](src/Pointer.ico) 由项目的 [IconDesign.cs](src/IconDesign.cs) 绘制。说明图片来自项目测试窗口和虚构点位。 The icon has an in-repository drawing source. Documentation images show synthetic test data in the project's own UI.
 - 微信、Weixin、WeChat、Qt 和 Chromium 等名称仅用于说明兼容范围或识别窗口类。程序未包含这些产品的 SDK、商标图像或源代码，亦无官方合作或背书。 These product names identify compatibility cases and window classes. No SDKs, brand artwork, or source code from these products are included. No endorsement is implied.
-- 参考资料的版权归各自权利人所有。Android 和 Linux 的资料属于后续设计参考。 The linked documentation belongs to its respective rights holders. Android and Linux sources describe future design options.
+- 参考资料的版权归各自权利人所有。Linux 资料用于后续设计。 The linked documentation belongs to its respective rights holders. Linux sources describe design options.
+
+## Android 0.1.0
+
+安卓应用使用系统框架。图标由本项目的 [vector XML](android/app/src/main/res/drawable/ic_runner.xml) 定义，图片来自自建测试页和虚拟机。检查本次代码与构建记录，未发现直接复制的第三方实现。以下工具、库、模拟器和镜像用于开发、构建或测试，均不随 APK 分发。
+
+The Android app uses framework APIs. The [vector icon](android/app/src/main/res/drawable/ic_runner.xml) is part of this project. Screenshots show our app and synthetic fixture in a VM. The reviewed code and build record show no copied third-party implementation. These development, build and test components are external to the APK.
+
+| 环节 / Use | 组件与来源 / Components and upstream sources |
+| --- | --- |
+| 编译、签名 / Compilation and signing | [Eclipse Temurin](https://adoptium.net/) · [AAPT2](https://developer.android.com/tools/aapt2) · [D8 / R8](https://r8.googlesource.com/r8/) · [apksig](https://android.googlesource.com/platform/tools/apksig/) · [android-all](https://repo.maven.apache.org/maven2/org/robolectric/android-all/15-robolectric-12650502/) · [固定版本和哈希 / Pinned versions and hashes](android/Prepare-Tools.ps1) |
+| 界面测试 / UI tests | [Apache Maven](https://maven.apache.org/) · [Robolectric](https://github.com/robolectric/robolectric) · [JUnit 4](https://github.com/junit-team/junit4) · [依赖声明 / Test dependencies](android/test/robo/pom.xml) |
+| 本地虚拟机 / Local VM | [QEMU](https://www.qemu.org/) · [Windows builds](https://qemu.weilnetz.de/w64/) · [Android-x86](https://www.android-x86.org/releases/releasenote-9-0-r2.html) · [adb-shell](https://github.com/JeffLIrion/adb_shell) · [7-Zip](https://www.7-zip.org/) |
 
 ## 后续贡献 / Future contributions
 

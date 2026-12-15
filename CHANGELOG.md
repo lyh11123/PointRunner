@@ -1,5 +1,27 @@
 # 更新记录 · Changelog
 
+## Android 0.1.0 · 2026-12-16 · 预览版 / Pre-release
+
+**简体中文**
+
+下载 `PointRunner-android-v0.1.0.apk`，用 `SHA256SUMS.txt` 核对后安装。最低 Android 8.0，支持简体中文和英语。Windows 正式版仍为 [v1.0.0](https://github.com/lyh11123/PointRunner/releases/tag/v1.0.0)。
+
+- 手动开启无障碍服务后，通过悬浮条取点，依次点按。支持每点等待、固定轮数、持续执行、暂停、继续和停止。
+- 仅限前台使用。手势可能中断手动触摸。检测到切换应用后清空任务。不要用于支付、发送、删除或授权。没有联网权限，不读取屏幕文字。
+- 已在本地 Android-x86 9 虚拟机安装并检查跨应用手势。另有 43 项 Java 检查与 3 项 Android 15 框架测试。未用实体手机验证。
+
+**English**
+
+Download `PointRunner-android-v0.1.0.apk` and check it against `SHA256SUMS.txt` before installation. Requires Android 8.0+. English and Simplified Chinese. The stable Windows release remains [v1.0.0](https://github.com/lyh11123/PointRunner/releases/tag/v1.0.0).
+
+- Manually enable the accessibility service. Use the overlay to pick positions, set per-point waits and rounds, repeat continuously, pause, resume or stop.
+- Foreground only. Gestures can interrupt touches. Detected app switches clear the plan. Avoid payments, sending messages, deletion and permissions. No Internet permission or screen text access.
+- Tested cross-app taps in a local Android-x86 9 VM, plus 43 Java checks and three Android 15 framework tests. Physical phones remain untested.
+
+[使用说明 / Guide](https://github.com/lyh11123/PointRunner/blob/android-v0.1.0/android/README.md) · [测试 / Tests](https://github.com/lyh11123/PointRunner/blob/android-v0.1.0/android/TESTING.md) · [来源 / Credits](https://github.com/lyh11123/PointRunner/blob/android-v0.1.0/THIRD_PARTY_NOTICES.md)
+
+APK SHA-256 · `e6bad6e2a31d52a733300ab390afc1dc3064fc525331cf58470b3e055bcc96a5`
+
 ## v1.0.0 · 2026-12-16
 
 ### 简体中文

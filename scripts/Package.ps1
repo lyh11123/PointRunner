@@ -28,8 +28,13 @@ try {
         if ($entry -like '*.md') {
             # Source files stay on GitHub. Link to this tag, not the moving default branch.
             $body = [IO.File]::ReadAllText($path)
-            $body = [regex]::Replace($body, '\]\(((?:src|test|docs|scripts|\.github)/[^)]+)\)', ('](' + $sourceRoot + '$1)'))
+            $body = [regex]::Replace($body, '\]\(((?:src|test|docs|scripts|android|\.github)/[^)]+)\)', ('](' + $sourceRoot + '$1)'))
             $body = $body.Replace('![','[')
+            # Android documentation first shipped under the Android preview tag.
+            $mobile = 'https://github.com/lyh11123/PointRunner/blob/android-v0.1.0/android/'
+            $body = $body.Replace(($sourceRoot + 'android/'), $mobile)
+            $body = [regex]::Replace($body, '<img alt="([^"]+)" src="android/([^"]+)"[^>]*>', ('[$1](' + $mobile + '$2)'))
+            if ($body.Contains('blob/v1.0.0/android/')) { throw 'Android references require a mobile tag' }
             $stream = $zip.CreateEntry($entry).Open()
             try { $bytes = $utf8.GetBytes($body); $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
         } else {

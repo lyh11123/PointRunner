@@ -1,8 +1,8 @@
 # PointRunner · 路线图 / Roadmap
 
-**v1.0.0 仅支持 Windows。** 当前版本基于 WPF 和 .NET Framework。以下阶段均为计划，暂无发布日期。Android 和 Linux 仍处于可行性调研阶段。
+**Windows v1.0.0 正式版**和 **[Android 0.1.0 预览版](../android/README.md)** 分别发布。Linux 仍在调研。以下计划暂无发布日期。
 
-**Version 1.0.0 runs on Windows only.** It uses WPF and .NET Framework. The stages below are proposals with no release dates. Android and Linux support is still under investigation.
+**Windows v1.0.0 stable** and **[Android 0.1.0 preview](../android/README.md#english)** ship separately. Linux remains under investigation. Upcoming features have no scheduled dates.
 
 ## 1 · Windows 运行控制 / Windows playback controls
 
@@ -32,9 +32,9 @@ Separate step order, group repeats and timing from platform input APIs. Preserve
 
 ## 3 · Android 前台点按原型 / Android foreground tap prototype
 
-先评估用户明确编排的屏幕点按。用户在系统设置中启用 [AccessibilityService](https://developer.android.com/guide/topics/ui/accessibility/service)，服务声明 `BIND_ACCESSIBILITY_SERVICE` 绑定权限和 `canPerformGestures` 能力。通过 [dispatchGesture](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) 逐次发送点按。新手势可能中断用户正在进行的触摸操作。
+[安卓预览版](../android/TESTING.md)已完成虚拟机验证。下一步将检查不同厂商真机上的服务存活、触摸中断、缩放和多窗口行为。用户在系统设置中启用 [AccessibilityService](https://developer.android.com/guide/topics/ui/accessibility/service)，服务声明 `BIND_ACCESSIBILITY_SERVICE` 绑定权限和 `canPerformGestures` 能力。通过 [dispatchGesture](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) 逐次发送点按。新手势可能中断用户正在进行的触摸操作。
 
-Evaluate user-defined taps on the visible screen. The user would enable the accessibility service in system settings. The service would restrict binding with `BIND_ACCESSIBILITY_SERVICE`, declare `canPerformGestures` and use `dispatchGesture` for one tap at a time. Dispatching a gesture can interrupt a touch already in progress.
+The [Android preview](../android/TESTING.md) passed virtual machine tests. Next, verify service lifecycle, interruption, display scaling and multi-window behavior across physical phones. After explicit user activation, the service uses `dispatchGesture` to send one tap at a time. Dispatching a gesture can interrupt a touch already in progress.
 
 **验收目标 / Acceptance criteria**
 
