@@ -1,0 +1,202 @@
+﻿PointRunner · 多点连点器 v1.0.0
+Windows  |  MIT  |  https://github.com/lyh11123/PointRunner
+
+中文使用说明
+English guide and Chinese button labels follow the Chinese instructions.
+
+F6  绑定窗口或记录点位
+F8  开始、暂停或继续
+F9  取消选窗、结束取点或停止运行
+
+一、第一次运行
+
+1. 将便携包解压到可写文件夹，双击 PointRunner.exe。打开目标程序，
+   找一个可以安全点击、效果看得见的位置。避开发送、付款、删除等操作。
+2. 使用空白的默认方案，或点「新建方案」。点「绑定并取点」，将鼠标移到
+   目标窗口未被遮挡的内容区，避开标题栏和边框。第一次按 F6 只绑定窗口。
+3. 将鼠标停在第一个位置，再按 F6。以后每按一次 F6 就添加一步，取点时
+   不会点击。按 F9 返回编辑器，已记录的步骤会保留。
+4. 点「预览顺序」只查看执行顺序。选中安全的一步，点「试点一次」会实际
+   发送一次动作，忽略次数和循环。若选了双击，就会发送一组双击。
+5. 观察目标程序是否按预期响应。从任务栏打开连点器，先将「整套循环」
+   设为 1 轮，取消勾选「一直循环」，按 F8 开始。发现异常立即按 F9。
+
+二、编辑步骤与循环
+
+选中一步，在右侧设置名称、X/Y 坐标和动作（左键、右键或双击）。
+「连续取点」追加步骤。「重新取点」后按 F6 替换所选坐标。
+「手动添加」先添加中心点，再由你填写坐标。
+
+• 「执行次数」为 1–999999。双击计为一次动作。
+• 「点击间隔」为 1–3600000 毫秒，只用在同一步的相邻两次动作之间。
+• 「完成后等待」为 0–3600000 毫秒，在本步最后一次动作后生效。
+  例如次数为 3、间隔为 200、等待为 1000，程序会点三次，每次相隔
+  约 0.2 秒，第三次点完再等 1 秒。
+
+要重复一段，先点首行，再按住 Shift 点末行，点「局部循环」。
+输入的是总遍数（2–999999，含第一遍）。选中组内一步即可修改遍数，
+或点「取消循环」保留步骤并解除分组。循环组不能交叠或嵌套。
+
+例如有四步，每步执行一次。将第 2、3 步设为局部循环 3 遍，
+每轮顺序为 1 → 2 → 3 → 2 → 3 → 2 → 3 → 4。
+「整套循环」设为 2 轮，共执行 16 次动作。可设 1–999999 轮，
+也可勾选「一直循环」，需要结束时按 F9。
+
+三、后台模式与运行状态
+
+新方案默认使用「后台模式」。坐标以目标窗口内容区左上角为原点。
+程序向绑定窗口发送鼠标消息，不移动真实鼠标，也不会自动切换到前台模式。
+取点后，目标窗口可以移动或被遮挡。请保持窗口还原、内容区尺寸和布局不变。
+
+右上角状态浮窗显示轮次、步骤、已发送次数、最近发送时间和剩余等待。
+鼠标点击会穿透浮窗，落在下面的窗口上。用 F8 暂停或继续，用 F9 停止。
+切回编辑器会暂停任务。停止后才可编辑。后台任务结束后从任务栏打开编辑器。
+
+「已发送」只统计发出的动作。目标程序可能忽略消息、弹出菜单或抢占焦点。
+即使标题和尺寸没变，滚动、切换标签页或聊天也可能让同一坐标指向别处。
+程序无法识别这些页面变化。只在允许自动化的场景中使用，并留意实际效果。
+
+四、保存与重新打开
+
+有效修改会自动保存到程序同目录的 plans.xml。点击顶部方案名切换方案。
+「•••」菜单可重命名、另存为副本或删除当前方案。备份或迁移时，
+退出程序后复制 plans.xml。主文件无法读取时，程序会尝试载入 plans.xml.bak。
+
+方案会保存步骤、目标应用名和内容区尺寸。窗口标题和句柄只在本次会话使用。
+每次重开连点器后，选好方案，点「绑定窗口」，在原应用的相同尺寸内容区内
+按 F6。核对页面、布局和点位后再试点。要换应用，请新建方案。
+
+五、旧版屏幕坐标方案
+
+「前台模式」使用固定屏幕坐标，会移动真实鼠标。要运行旧方案，先将目标
+放回原位，打开连点器按 F8 并确认。运行时不要切换窗口或移动鼠标。
+
+要转换，先恢复取点时的窗口位置和大小，点「转为后台副本」，将鼠标移到
+目标内容区按 F6。原方案会保留。所有旧点都要落在同一窗口内容区内。
+转换后先核对点位并试点。无法转换时按 F9 退出，新建方案重新取点。
+
+六、常见问题
+
+• 热键被占用或按钮不可用。关闭占用热键的软件，重启连点器。先关闭菜单
+  和对话框，再使用热键。试点需要绑定有效窗口，并且只选中一步。
+• 自动暂停。还原被最小化或隐藏的目标，关闭阻挡操作的对话框，恢复原页面、
+  标题和内容区大小。窗口已重开时点「重新绑定」，用 F6 选窗，核对后按 F8
+  继续。关闭暂停提示会停止任务。
+• 已发送但没反应。检查坐标、页面和应用权限。部分程序不接受后台消息。
+  先停止，在安全位置重新试点。若仍无效，请勿用增加次数的方式重试。
+• 「未能保存」。修正标红的数值，检查程序目录是否可写、文件是否被占用。
+  再做一次有效修改，确认界面显示「已保存到本机」后退出。
+
+────────────────────────────────────────────────────────────────────────
+
+English guide
+
+F6  Bind a window or record a point
+F8  Start (开始), pause (暂停) or resume (继续)
+F9  Cancel window selection, finish recording or stop (停止)
+
+1. First run
+
+1) Extract the portable package to a writable folder and open PointRunner.exe.
+   Find a harmless control with a visible effect in the target app. Avoid
+   actions such as sending messages, making payments or deleting items.
+2) Use the empty default plan or choose 新建方案 (New plan). Click 绑定并取点
+   (Bind and record). Hover over an unobstructed part of the target window's
+   content area, away from the title bar and borders. The first F6 binds
+   the window only.
+3) Hover over the first point and press F6 again. Each F6 adds a step
+   without clicking. Press F9 to return to the editor and keep the steps.
+4) 预览顺序 (Preview order) shows the sequence without clicking. Select one
+   safe step and click 试点一次 (Test once) to send one real action, ignoring
+   counts and loops. A double-click step sends one double-click.
+5) Check the target's response. Reopen PointRunner from the taskbar. Set
+   整套循环 (Full rounds) to 1 and clear 一直循环 (Repeat indefinitely).
+   Press F8 to start. Press F9 immediately if anything goes wrong.
+
+2. Steps and loops
+
+Select a step and edit its 名称 (Name), X/Y coordinates and 鼠标动作 (Action)
+on the right. Choose 左键 (Left click), 右键 (Right click) or 双击 (Double-click).
+Use 连续取点 (Record points) to append steps. Choose 重新取点 (Recapture)
+and press F6 to replace the selected coordinates. 手动添加 (Add manually)
+starts at the center so you can type the desired coordinates.
+
+• 执行次数 (Action count) accepts 1–999999. A double-click counts as one action.
+• 点击间隔 (Interval) accepts 1–3600000 ms. It applies only between consecutive
+  actions within a step.
+• 完成后等待 (Wait after step) accepts 0–3600000 ms. It starts after the last
+  action in that step. For example, a count of 3, interval of 200 and wait
+  of 1000 gives three clicks about 0.2 seconds apart, then a 1-second wait.
+
+To repeat consecutive steps, click the first row, hold Shift and click the
+last row. Choose 局部循环 (Repeat selection). Enter 2–999999 total passes,
+including the first. Select any row in the group to change its count or use
+取消循环 (Remove loop) to keep the steps and remove the grouping. Groups cannot
+overlap or nest.
+
+For example, start with four steps of one action each. Repeat steps 2 and 3
+for three passes. Each round runs 1 → 2 → 3 → 2 → 3 → 2 → 3 → 4.
+Two full rounds send 16 actions. Choose 1–999999 rounds or select 一直循环
+(Repeat indefinitely) and press F9 when you want to stop.
+
+3. Background mode and run status
+
+New plans use 后台模式 (Background mode). Coordinates start at the top left of
+the target's content area. PointRunner sends mouse messages to the bound
+window. It leaves the physical pointer alone and never switches automatically
+to foreground mode. After recording, the target may move or be covered.
+Keep it open and unminimized, with the same content area size and layout.
+
+The upper-right overlay shows round, step, actions sent, last send time and
+remaining wait. Clicks pass through to the window underneath. Use F8 to
+pause or resume and F9 to stop. Restoring the editor pauses the run.
+Stop before editing. After a background run, reopen it from the taskbar.
+
+已发送 (Sent) counts outgoing actions only. Apps may ignore messages, open
+menus or take focus. Even if the title and size stay the same, scrolling or
+switching tabs or chats can put a different control at the saved coordinates.
+PointRunner cannot detect these page changes. Use it only where automation
+is permitted and monitor what happens.
+
+4. Saving and reopening plans
+
+Valid edits save automatically to plans.xml beside the executable. Click the
+plan name at the top to switch plans. The ••• menu offers 重命名 (Rename),
+另存为副本 (Save a copy) and 删除当前方案 (Delete current plan). To back up or
+move your plans, exit PointRunner and copy plans.xml. If the main file cannot
+be read, PointRunner tries plans.xml.bak.
+
+Plans store steps, the target app name and content area size. Window titles
+and handles stay in memory for the session. Each time you reopen PointRunner,
+select the plan, click 绑定窗口 (Bind window) and press F6 over the original
+app with the same content area size. Check the page, layout and points before
+testing. Create a new plan for a different app.
+
+5. Legacy screen coordinates
+
+前台模式 (Foreground mode) uses fixed screen coordinates and moves the physical
+pointer. To run a legacy plan, restore the target's original position, bring
+PointRunner to the front, press F8 and confirm. Avoid switching windows or
+moving the mouse during the run.
+
+To convert, restore the original window position and size, click 转为后台副本
+(Create background copy), hover over the target's content area and press F6.
+The original plan is preserved. All old points must fit inside the same
+window's content area. Check the converted points and test one. If conversion
+fails, press F9 to cancel and record the points in a new plan.
+
+6. Troubleshooting
+
+• Hotkey conflict or unavailable button. Close the conflicting app and
+  restart PointRunner. Dismiss menus and dialogs before using hotkeys.
+  Testing requires a valid binding and exactly one selected step.
+• 已暂停 (Paused). Restore a minimized or hidden target, dismiss blocking
+  dialogs and restore its page, title and content area size. If the target
+  was reopened, click 重新绑定 (Rebind), choose it with F6, verify the layout
+  and press F8 to resume. Closing the pause alert stops the run.
+• Sent but no response. Check coordinates, page and app permissions. Some
+  apps ignore background messages. Stop and test a safe point again. If
+  nothing happens, avoid increasing the action count.
+• 未能保存 (Save failed). Fix values marked in red. Check that the app folder
+  is writable and the file is unlocked. Make a valid edit and look for
+  已保存到本机 (Saved locally) before exiting.

@@ -1,0 +1,35 @@
+# User data / 本地方案与恢复文件
+plans.xml*
+*.xml.bak
+*.local
+*.user
+*.suo
+.env
+.env.*
+*.key
+*.pfx
+
+# Build, test and packaging outputs / 构建、测试及发布产物
+[Bb]in/
+[Oo]bj/
+dist/
+artifacts/
+backup*/
+v2work/
+*.exe
+*.dll
+*.pdb
+*.log
+*.zip
+*.lnk
+/test/*.png
+/test/*.xml*
+/test/PlanTests-*/
+
+# Editor state / 编辑器临时文件
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

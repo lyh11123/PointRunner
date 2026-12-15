@@ -1,0 +1,59 @@
+# PointRunner · 路线图 / Roadmap
+
+**v1.0.0 仅支持 Windows。** 当前版本基于 WPF 和 .NET Framework。以下阶段均为计划，暂无发布日期。Android 和 Linux 仍处于可行性调研阶段。
+
+**Version 1.0.0 runs on Windows only.** It uses WPF and .NET Framework. The stages below are proposals with no release dates. Android and Linux support is still under investigation.
+
+## 1 · Windows 运行控制 / Windows playback controls
+
+目前 F6 用于绑定窗口和取点，F8 用于开始、暂停和继续，F9 用于停止。F8 或 F9 注册失败时，程序会阻止启动。下一步计划支持自定义热键并扩大多显示器测试范围。
+
+F6 currently binds a window or records a point. F8 starts, pauses or resumes a run, and F9 stops it. Playback requires successful registration of both F8 and F9. The next step is to support configurable shortcuts and expand multi-monitor testing.
+
+**验收目标 / Acceptance criteria**
+
+- 更换热键发生冲突时保留原设置。在准备启动、长时间等待或无限循环时按下停止热键，程序应停止安排后续点击。已入队的消息仍可能生效。<br>
+  Keep the original bindings if a replacement conflicts. Stopping during startup, a long wait or an indefinite loop must prevent the next click from being scheduled. Messages already queued may still take effect.
+- 用不同缩放比例的双屏测试同一控件。移动窗口后应命中原控件，无法确认目标时应暂停。后台方案始终不接管系统指针。<br>
+  Test a control on two displays with different scale factors. Moving the window must preserve the target or pause playback if it cannot be verified. Background plans must leave the system pointer alone.
+
+## 2 · 可移植的方案 / Portable plans
+
+计划将步骤顺序、局部循环和计时逻辑从平台输入接口中分离。跨设备迁移时，保留操作顺序，在目标设备重新取点。
+
+Separate step order, group repeats and timing from platform input APIs. Preserve the sequence across devices and ask users to record positions again on the destination device.
+
+**验收目标 / Acceptance criteria**
+
+- 使用模拟输入加载现有 v1 和 v2 方案，核对动作顺序、次数和暂停后的剩余等待时间。<br>
+  Load existing v1 and v2 plans with simulated input and check action order, repeat counts and remaining wait time after a pause.
+- 导入方案后默认停止。缺少点位或遇到不支持的动作时，标明具体步骤并阻止运行。<br>
+  Imported plans stay idle. If a point is missing or an action is unsupported, identify the affected steps and block playback.
+
+## 3 · Android 前台点按原型 / Android foreground tap prototype
+
+先评估用户明确编排的屏幕点按。用户在系统设置中启用 [AccessibilityService](https://developer.android.com/guide/topics/ui/accessibility/service)，服务声明 `BIND_ACCESSIBILITY_SERVICE` 绑定权限和 `canPerformGestures` 能力。通过 [dispatchGesture](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) 逐次发送点按。新手势可能中断用户正在进行的触摸操作。
+
+Evaluate user-defined taps on the visible screen. The user would enable the accessibility service in system settings. The service would restrict binding with `BIND_ACCESSIBILITY_SERVICE`, declare `canPerformGestures` and use `dispatchGesture` for one tap at a time. Dispatching a gesture can interrupt a touch already in progress.
+
+**验收目标 / Acceptance criteria**
+
+- 提供持续可见的停止按钮。服务未启用时禁止启动，服务断开、手势取消或屏幕旋转后停止发送，等待用户确认。<br>
+  Keep a stop control visible. Block playback while the service is disabled. If it disconnects, a gesture is cancelled or the screen rotates, stop sending taps until the user confirms.
+- 若计划上架，先复核 [Google Play 无障碍服务政策 / Google Play AccessibilityService policy](https://support.google.com/googleplay/android-developer/answer/10964491?hl=en)，明确用途和数据访问范围，完成适用的显著披露、用户同意、申报与审核。<br>
+  Before any Google Play release, review the current policy, explain the purpose and data access, and complete applicable disclosure, consent, declaration and review steps.
+
+## 4 · Linux 桌面原型 / Linux desktop prototypes
+
+分别评估两种桌面会话下的前台操作。Windows 后台窗口消息模式不在本阶段范围内。
+
+Evaluate foreground input separately for each session type. Windows-style background window messages are outside this stage.
+
+| 会话 / Session | 验收目标 | Acceptance criteria |
+| --- | --- | --- |
+| X11 · [XTEST](https://www.x.org/releases/current/doc/libXtst/xtestlib.html) | 检测扩展和全局停止热键。验证指针移动、按下与释放。任一必需能力不可用时阻止启动。 | Check the extension and global stop shortcut. Verify pointer movement and paired button events. Block startup when a required capability is missing. |
+| Wayland · [RemoteDesktop](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html) · [GlobalShortcuts](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html) | 通过桌面门户申请指针控制并绑定停止热键。用户拒绝、会话关闭或坐标映射不明确时，不再发送输入。 | Request pointer control and bind a stop shortcut through the desktop portals. Send no further input if permission is denied, a session closes or coordinate mapping is uncertain. |
+
+各桌面环境的支持情况需单独验证。计划逐项公布测试环境、权限要求和已知限制。相关接口见[技术参考](REFERENCES.md)。
+
+Support must be tested per desktop environment. The plan is to publish tested configurations, permission requirements and known limitations for each. See the [technical references](REFERENCES.md) for the relevant APIs.
