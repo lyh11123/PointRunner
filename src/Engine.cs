@@ -235,7 +235,7 @@ namespace PointRunner
             lock (gate)
             {
                 activeTime.Stop();
-                if (stopping) result = "已停止";
+                if (stopping && result == null) result = "已停止";
                 running = paused = false;
             }
             if (finished != null) finished(result);

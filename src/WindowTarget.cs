@@ -292,6 +292,27 @@ namespace PointRunner
                 (release || (IsWindowVisible(hwnd) && IsWindowEnabled(hwnd)));
         }
 
+        static IntPtr BelowPaintLayer(IntPtr parent, IntPtr layer, Point local)
+        {
+            // SkipTransparent skips every transparent sibling. Only the paint
+            // layer is known to be safe to skip at this point.
+            IntPtr candidate = ChildWindowFromPointEx(parent, local, SkipTransparent);
+            Point screen = Map(parent, IntPtr.Zero, local);
+            IntPtr sibling = layer;
+            for (int i = 0; i < 64; i++)
+            {
+                sibling = FindWindowEx(parent, sibling, null, null);
+                if (sibling == candidate || (sibling == IntPtr.Zero && candidate == parent))
+                    return candidate;
+                Rect bounds;
+                if (sibling == IntPtr.Zero || !GetWindowRect(sibling, out bounds) ||
+                    (screen.X >= bounds.Left && screen.X < bounds.Right &&
+                     screen.Y >= bounds.Top && screen.Y < bounds.Bottom))
+                    break;
+            }
+            throw new TargetUnavailableException(BadControl);
+        }
+
         void Resolve(Point point, out IntPtr hwnd, out Point local)
         {
             hwnd=root;local=point;
@@ -302,7 +323,7 @@ namespace PointRunner
                 // Chromium renderer also has WS_EX_TRANSPARENT and needs input.
                 if(child!=IntPtr.Zero && ClassOf(child)=="MMUIRenderSubWindowHW" &&
                    (GetWindowLong(child,ExStyle)&Transparent)!=0 && ValidChild(child)){
-                    child=ChildWindowFromPointEx(hwnd,local,SkipTransparent);
+                    child=BelowPaintLayer(hwnd,child,local);
                     if(child==hwnd)return;
                 }
                 if(child==IntPtr.Zero)
@@ -405,6 +426,7 @@ namespace PointRunner
         [DllImport("user32.dll")] static extern bool IsIconic(IntPtr hwnd);
         [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr hwnd);
         [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr hwnd, out Rect rect);
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out Rect rect);
         [DllImport("user32.dll")] static extern IntPtr ChildWindowFromPointEx(IntPtr parent, Point local, uint flags);
         [DllImport("user32.dll", SetLastError = true)]
         static extern int MapWindowPoints(IntPtr from, IntPtr to, ref Point point, uint count);

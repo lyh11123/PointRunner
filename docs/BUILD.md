@@ -11,14 +11,14 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\src\Build.ps1
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
 ```
 
-- `EngineTests` 模拟点击，检查执行顺序、等待和暂停恢复。`PlanTests` 在临时目录中检查方案的编辑、保存、迁移和恢复。两组测试均可用于 Windows CI。
+- `EngineTests` 模拟点击，检查执行顺序、等待、暂停恢复，以及按 F9 时保留未完整发送的错误。`PlanTests` 在临时目录中检查方案的编辑、保存、迁移和恢复。两组测试均可用于 Windows CI。
 - 可选的桌面测试会打开测试窗口。请保持桌面解锁并避免切换窗口。以下命令先运行默认测试，再运行 `WindowTests`、`WeixinLayersTests`、`Smoke` 和 `BoundSmoke`。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1 -Interactive
 ```
 
-桌面测试使用自建窗口和模拟点击，无需登录微信，也不会控制系统鼠标。`BoundSmoke` 使用 `WindowTests.exe` 作为目标窗口。测试程序、临时文件和界面截图都位于 `bin\test\`。测试不会读取日常使用的 `plans.xml`。
+桌面测试覆盖单层绘制窗口、叠放的透明控件、热键冲突和错误显示。使用自建窗口和模拟点击，无需登录微信，也不会控制系统鼠标。`BoundSmoke` 使用 `WindowTests.exe` 作为目标窗口。测试程序、临时文件和界面截图都位于 `bin\test\`。测试不会读取日常使用的 `plans.xml`。
 
 ## English
 
@@ -31,14 +31,14 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\src\Build.ps1
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
 ```
 
-- `EngineTests` simulates clicks to check ordering, delays, pause and resume. `PlanTests` checks editing, persistence, migration and recovery using a temporary directory. Both suites are suitable for Windows CI.
+- `EngineTests` simulates clicks to check ordering, delays, pause and resume, and error reporting when stopped during a partial send. `PlanTests` checks editing, persistence, migration and recovery using a temporary directory. Both suites are suitable for Windows CI.
 - For optional desktop tests, keep the desktop unlocked and avoid switching windows. The following command runs the default suites, then `WindowTests`, `WeixinLayersTests`, `Smoke` and `BoundSmoke`.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1 -Interactive
 ```
 
-Desktop tests open their own windows and simulate input without controlling the system pointer or requiring a Weixin account. `BoundSmoke` uses `WindowTests.exe` as its target. Test executables, temporary files and UI screenshots stay in `bin\test\`. The tests leave your own `plans.xml` untouched.
+Desktop tests cover a single paint layer, overlapping transparent controls, hotkey conflicts and error reporting. They open their own windows and simulate input without controlling the system pointer or requiring a Weixin account. `BoundSmoke` uses `WindowTests.exe` as its target. Test executables, temporary files and UI screenshots stay in `bin\test\`. The tests leave your own `plans.xml` untouched.
 
 ## 发布包和校验值 / Package and checksum
 

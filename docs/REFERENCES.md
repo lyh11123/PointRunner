@@ -13,6 +13,7 @@ These Microsoft Learn pages informed window selection, ownership checks and back
 | Microsoft Learn | 与实现的关系 | How PointRunner uses it |
 | --- | --- | --- |
 | [WindowFromPoint](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-windowfrompoint) | 绑定时从鼠标的屏幕坐标找到窗口，再定位顶层窗口。 | Binding starts with the window under the pointer and resolves its top-level ancestor. |
+| [FindWindowExW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-findwindowexw) · [GetWindowRect](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowrect) | 略过已知绘制层时，按窗口叠放顺序核对同级控件的屏幕范围。遇到其他覆盖点击位置的透明控件时暂停。 | When skipping a known paint layer, check sibling bounds in stacking order. Pause if another transparent control covers the point. |
 | [ChildWindowFromPointEx](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-childwindowfrompointex) | 每次查找只覆盖直属子窗口，因此逐层定位接收消息的控件。 | Each call searches immediate children. PointRunner walks down the hierarchy to find the recipient. |
 | [PROCESSENTRY32W](https://learn.microsoft.com/en-us/windows/win32/api/tlhelp32/ns-tlhelp32-processentry32w) | 绑定特定嵌入式渲染窗口时，结合进程路径和父进程 ID 核对归属。 | For a supported embedded renderer, binding checks the parent process ID alongside the executable path. |
 | [WM_LBUTTONDOWN](https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-lbuttondown) | 左键按下消息携带按键状态，坐标相对于接收窗口的客户区。 | The left-button message carries key state and coordinates relative to the recipient’s client area. |

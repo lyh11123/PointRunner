@@ -17,6 +17,11 @@ class Smoke {
  [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h,int m,IntPtr w,IntPtr l);
  static void Key(int id){SendMessage(u.hwnd,0x312,new IntPtr(id),IntPtr.Zero);}
  static void Assert(bool pass,string name){if(!pass)throw new Exception("FAIL "+name);Console.WriteLine("OK "+name);}
+ static void RunFailingStep(){
+   Key(2);
+   var limit=Stopwatch.StartNew();
+   while(u.w.WindowState==WindowState.Minimized && limit.ElapsedMilliseconds<4000)Spin(35);
+ }
  static void Spin(int ms){
    DispatcherFrame f=new DispatcherFrame();
    var t=new DispatcherTimer(){Interval=TimeSpan.FromMilliseconds(ms)};
@@ -112,6 +117,20 @@ class Smoke {
     Assert(back.Items.Count==2 && back.Selected==1 && back.Items[0].Data.Steps.Count==4,"restore two profiles");
     typeof(MainApp).GetMethod("SelectPlan",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(u,new object[]{0});
     Assert(u.rows.Items.Count==4 && u.P.Forever,"switch back to saved plan");
+    u.fake=s=>{
+       u.w.Dispatcher.Invoke(new Action(()=>Key(3)));
+       throw new InvalidOperationException("鼠标按键释放失败");
+    };
+    RunFailingStep();
+    Assert(u.engine==null && Get<TextBlock>("Status").Text.Contains("鼠标按键释放失败"),
+        "F9 during delivery preserves the error in the editor");
+    // Simulate a pre-existing shortcut conflict without reserving global hotkeys.
+    typeof(MainApp).GetField("hotProblem",BindingFlags.Instance|BindingFlags.NonPublic)
+        .SetValue(u,"热键已被占用： F6");
+    u.fake=s=>{throw new InvalidOperationException("系统未接受模拟点击");};
+    RunFailingStep();
+    Assert(u.engine==null && Get<TextBlock>("Status").Text.Contains("系统未接受模拟点击"),
+        "a shortcut warning does not hide an action failure");
     Console.WriteLine("UI PASS");return 0;
    }catch(Exception ex){Console.WriteLine(ex.ToString());return 1;}
    finally{if(u!=null)u.w.Close();if(File.Exists(location))File.Delete(location);if(File.Exists(location+".bak"))File.Delete(location+".bak");}

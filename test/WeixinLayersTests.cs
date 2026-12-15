@@ -112,8 +112,11 @@ static class WeixinLayersTests
             ShowWindow(root, 4);
             ShowWindow(host.Handle, 4);
             IntPtr layer = Child(root, "MMUIRenderSubWindowHW", WS_EX_TRANSPARENT, 80);
+            // Only the leftmost 24 pixels have a second transparent sibling below the paint layer.
+            Child(root, "OtherTransparentControl", WS_EX_TRANSPARENT, 24);
             Application.DoEvents();
             Assert(ChildWindowFromPointEx(root, new Point(40, 35), 0) == layer, "Missing render layer");
+            Assert(ChildWindowFromPointEx(root, new Point(12, 35), 0) == layer, "Wrong layer order");
             Point p = form.PointToScreen(new Point(40, 35));
             Console.WriteLine("{0} {1} {2} {3}", root.ToInt64(), host.Handle.ToInt64(), p.X, p.Y);
 
@@ -147,6 +150,9 @@ static class WeixinLayersTests
         Assert(t.CaptureAt(screen) == new Point(40, 35), "Capture through render layer");
         t.Post(new ClickStep { X = 40, Y = 35 });
 
+        Reject(delegate { t.Post(new ClickStep { X = 12, Y = 35 }); }, "post through two transparent siblings");
+        Reject(delegate { t.CaptureAt(screen.X - 28, screen.Y); }, "capture through two transparent siblings");
+
         IntPtr foreign = Child(host, "Chrome_WidgetWin_0", 0, 80);
         try
         {
@@ -178,8 +184,9 @@ static class WeixinLayersTests
                 {
                     if (!server.HasExited) server.StandardInput.Close();
                     if (!server.WaitForExit(3000)) server.Kill();
+                    if (server.HasExited && server.ExitCode != 0) Console.WriteLine(server.StandardOutput.ReadToEnd());
                 }
-                Assert(server.ExitCode == 0, "Target failed: " + server.StandardOutput.ReadToEnd());
+                Assert(server.ExitCode == 0, "Target failed");
             }
             Console.WriteLine("PASS transparent render layer and foreign nested child isolation");
             return 0;

@@ -160,7 +160,7 @@ namespace PointRunner {
     }
     void Note(string s,bool issue=false){
 
-       var t=Txt("Status");t.Text=String.IsNullOrEmpty(hotProblem)?s:hotProblem;
+       var t=Txt("Status");t.Text=issue||String.IsNullOrEmpty(hotProblem)?s:hotProblem;
        t.ToolTip=t.Text;t.Foreground=issue||hotProblem!=""?Red:Muted;
     }
     void Mark(){
@@ -564,7 +564,7 @@ namespace PointRunner {
     }
     void Finish(string result){
        if(closed||!active)return;
-       if(canceling)result="已停止";
+       if(canceling&&result==null)result="已停止";
        var ending=engine==null?new RunSnapshot():engine.Snapshot;
        bool wasTrial=trial;
        epoch++;active=paused=starting=canceling=false;engine=null;

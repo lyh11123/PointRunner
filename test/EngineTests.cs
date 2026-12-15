@@ -20,6 +20,7 @@ namespace PointRunner.Tests
             RetryTarget();
             StopWhileBlocked();
             TargetFailures();
+            StopDuringPartialSend();
             Console.WriteLine("EngineTests passed (simulated clicks only).");
         }
 
@@ -331,6 +332,26 @@ namespace PointRunner.Tests
                 engine.Resume();
                 Check(done.WaitOne(500) && result == "已停止" && !engine.Running && !engine.IsPaused &&
                     reports == 0 && calls == 1, "stop interrupts target wait without another attempt");
+            }
+        }
+
+        private static void StopDuringPartialSend()
+        {
+            using (ManualResetEvent done = new ManualResetEvent(false))
+            {
+                int attempts = 0;
+                string result = null;
+                Engine engine = null;
+                engine = new Engine(null, message => { result = message; done.Set(); }, step =>
+                {
+                    attempts++;
+                    engine.Stop();
+                    throw new InvalidOperationException("部分动作已发送");
+                });
+                engine.Start(WindowPlan(new ClickStep { Count = 3 }));
+                Check(done.WaitOne(2000) && !engine.Running, "stop during delivery completes");
+                Check(attempts == 1 && engine.Snapshot.Sent == 0, "partial send never retried or counted");
+                Check(result != null && result.Contains("部分动作已发送"), "stop must preserve a delivery failure");
             }
         }
 
