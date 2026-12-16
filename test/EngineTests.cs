@@ -10,6 +10,7 @@ namespace PointRunner.Tests
     {
         public static void Main()
         {
+            ConcurrentDelivery();
             Validation();
             LoopsAndProgress();
             Delays();
@@ -352,6 +353,44 @@ namespace PointRunner.Tests
                 Check(done.WaitOne(2000) && !engine.Running, "stop during delivery completes");
                 Check(attempts == 1 && engine.Snapshot.Sent == 0, "partial send never retried or counted");
                 Check(result != null && result.Contains("部分动作已发送"), "stop must preserve a delivery failure");
+            }
+        }
+
+        private static void ConcurrentDelivery()
+        {
+            // A pressed DOWN, and delays releasing UP. B must not slip between them.
+            using (var pressed = new ManualResetEvent(false))
+            using (var release = new ManualResetEvent(false))
+            using (var delivered = new ManualResetEvent(false))
+            using (var other = new ManualResetEvent(false))
+            {
+                Action<ClickStep> hold = s => { pressed.Set(); release.WaitOne(3000); };
+                var first = new Engine(null, null, hold);
+                var second = new Engine(null, null, s => delivered.Set());
+                var third = new Engine(null, null, s => other.Set());
+                var lane = new GestureQueue();
+                first.BindWindow(lane, hold);
+                second.BindWindow(lane, s => delivered.Set());
+                third.BindWindow(new GestureQueue(), s => other.Set());
+                var plan = WindowPlan(new ClickStep { AfterMs = 1500 });
+                try
+                {
+                    first.Start(plan);
+                    Check(pressed.WaitOne(1500), "first gesture starts");
+                    second.Start(plan);
+                    third.Start(plan);
+                    Check(other.WaitOne(1000), "other windows run independently");
+                    Check(!delivered.WaitOne(120), "same-window gesture must wait for the matching UP");
+                    release.Set();
+                    Check(delivered.WaitOne(900) && first.Running, "an after-delay does not reserve the window");
+                }
+                finally
+                {
+                    release.Set();
+                    first.Stop(); second.Stop(); third.Stop();
+                    Check(SpinWait.SpinUntil(() => !first.Running && !second.Running && !third.Running, 2000),
+                        "concurrent jobs exit");
+                }
             }
         }
 
