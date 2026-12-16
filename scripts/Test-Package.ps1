@@ -7,6 +7,13 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = Split-Path -Parent $PSScriptRoot
 $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $ZipPath).ProviderPath)
 try {
+    $appStream = $zip.GetEntry('PointRunner.exe').Open()
+    try { $appHash = (Get-FileHash -InputStream $appStream).Hash } finally { $appStream.Dispose() }
+    $app = Join-Path $root 'bin\PointRunner.exe'
+    $product = (Get-Item -LiteralPath $app).VersionInfo.ProductVersion
+    if ((Split-Path -Leaf $ZipPath) -ne "PointRunner-v$product-windows.zip" -or $product -eq '1.0.0' -or (Get-FileHash -LiteralPath $app).Hash -ne $appHash) {
+        throw "Expected the current preview executable, received $product"
+    }
     foreach ($required in 'PointRunner.exe','README.md','README.en.md','LICENSE','使用说明.txt') {
         if (!$zip.GetEntry($required)) { throw "Missing $required" }
     }
@@ -22,7 +29,7 @@ try {
                 $target = $Matches[2]
                 if (!(Test-Path -LiteralPath (Join-Path $root $target) -PathType Leaf)) { throw "Missing source $path" }
                 if ($target -match '^(docs|android|\.github)/' -and
-                    $path -match '/blob/(v1\.0\.0|android-v0\.1\.0)/' -and $entry.Name -ne 'CHANGELOG.md') {
+                    $path -match '/blob/(v1\.0\.0|bundle-v1\.0\.0|android-v0\.1\.0)/' -and $entry.Name -ne 'CHANGELOG.md') {
                     throw "Stale documentation target in $entry -> $path"
                 }
             } elseif ($path -notmatch '^https://' -and !$zip.GetEntry($path)) {
