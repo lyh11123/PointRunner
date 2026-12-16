@@ -155,6 +155,17 @@ class BoundSmoke {
     Await(()=>u.engine==null&&!a.Running,"editor Stop ends the selected task");
     b0=b.Snapshot.Sent;
     Await(()=>b.Snapshot.Sent>=b0+3&&Popup()==null,"stopping one task clears its warning and leaves the other running");
+    // A terminal failure must remain identifiable while another plan keeps running.
+    Key(2);
+    Await(()=>u.engine!=null&&u.engine.Snapshot.Sent>0,"restart first plan for delivery fault");
+    var faulty=u.engine;
+    OpenEditor();SelectPlan(1);b0=b.Snapshot.Sent;
+    faulty.BindWindow(new GestureQueue(),step=>{throw new InvalidOperationException("模拟发送失败");});
+    Await(()=>!faulty.Running&&b.Snapshot.Sent>b0+2,"unrelated plan survives terminal error");
+    Assert(StatusText().Contains("#3")&&StatusText().Contains("异常")&&!StatusText().Contains("模拟发送失败"),
+        "overlay keeps failed task ID without disclosing a private reason");
+    SelectPlan(0);
+    Assert(Get<TextBlock>("Status").Text.Contains("模拟发送失败"),"affected plan shows the failure reason");
     SelectPlan(1);Click("Stop");
     Await(()=>u.engine==null&&!b.Running,"second task can be stopped independently");
     Command("events");
@@ -249,7 +260,11 @@ class BoundSmoke {
     Assert(Shows("已暂停",3)&&stopped.Contains("剩余")&&u.engine.IsPaused,"manual pause reflects frozen waiting");
     Screen("paused",Status());Spin(390);
     Assert(stopped==StatusText()&&Command("events")=="","countdown and count freeze while paused");
-    Key(2);Await(()=>Shows("运行中",6),"resuming finishes wait under cover");
+    Key(2);OpenEditor();
+    Await(()=>!u.engine.IsPaused,"worker resumed during a long delay");
+    Assert(Get<TextBlock>("Status").Text.Contains("运行中")&&u.engine.Snapshot.Sent==3,
+        "editor shows running before the next click");
+    Await(()=>Shows("运行中",6),"resuming finishes wait under cover");
     Assert(Command("events")==gesture+gesture+gesture&&Popup()==null&&Prompt()==null,"still covered, next round received");
     Key(3);Await(()=>Shows("已停止",6)&&u.engine==null,"F9 total exactly six");
     Screen("ended",Status());

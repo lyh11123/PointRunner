@@ -12,7 +12,7 @@ namespace PointRunner {
     Window statusBar;
     TextBlock runLabel,runCounter,runClock,runDetail,runWait;
     Border runDot,runCard;
-    TextBlock otherTasks;
+    TextBlock otherTasks,failureLine;
     readonly DispatcherTimer statusTick=new DispatcherTimer(DispatcherPriority.Background);
     readonly DispatcherTimer summaryTimeout=new DispatcherTimer();
     static readonly Brush Live=Paint("#70EDC2"), OnHold=Paint("#FFD16F"),
@@ -62,6 +62,9 @@ namespace PointRunner {
        otherTasks=FeedbackLabel(12,Faded,false);
        otherTasks.Margin=new Thickness(0,6,0,0);otherTasks.Visibility=Visibility.Collapsed;
        panel.Children.Add(otherTasks);
+       failureLine=FeedbackLabel(12,Failed,true);
+       failureLine.Margin=new Thickness(0,6,0,0);failureLine.Visibility=Visibility.Collapsed;
+       panel.Children.Add(failureLine);
        runCard=new Border{Background=PanelInk,CornerRadius=new CornerRadius(10),BorderThickness=new Thickness(1),
           BorderBrush=Paint("#38536B"),Padding=new Thickness(14,10,14,10),Child=panel};
        statusBar=new Window{Title="多点连点器 · 运行状态",Content=runCard,WindowStyle=WindowStyle.None,
@@ -107,10 +110,17 @@ namespace PointRunner {
        return "#"+j.Id+"  "+j.State+"   ·   "+s.Sent+" 次   ·   "+
           (s.Sent==0?"—":s.LastSentLocal.ToString("HH:mm:ss",CultureInfo.InvariantCulture))+"   "+DelayLabel(s.RemainingMs);
     }
+    void ReportFailures(){
+       // Keep details in the editor. Only numeric IDs belong on the shared screen.
+       int last=failures.Values.Where(id=>id>=batchStart).DefaultIfEmpty(0).Max();
+       failureLine.Visibility=last==0?Visibility.Collapsed:Visibility.Visible;
+       failureLine.Text=last==0?"":"#"+last+" 异常中止，切换到对应方案查看原因";
+    }
     void PaintFeedback(){
        if(closed||jobs.Count==0||HasForeground)return;
        var j=Current??jobs.Values.OrderByDescending(x=>x.Issue!=null).ThenBy(x=>x.Id).First();
        BuildStatusBar();
+       ReportFailures();
        otherTasks.Visibility=jobs.Count>1?Visibility.Visible:Visibility.Collapsed;
        if(jobs.Count>1){
           var other=jobs.Values.Where(x=>x!=j).OrderByDescending(x=>x.Issue!=null).ThenBy(x=>x.Id);
@@ -135,14 +145,16 @@ namespace PointRunner {
           Present("运行中"+id,Live,count,wait.Length>0?"等待 "+wait:j==Current?"F8 暂停":"F9 全停",data);
        }
     }
-    void EndFeedback(RunSnapshot info,string result,bool once){
+    void EndFeedback(RunSnapshot info,string result,bool once,int taskId){
        statusTick.Stop();
-       if(otherTasks!=null)otherTasks.Visibility=Visibility.Collapsed;
+       BuildStatusBar();
+       otherTasks.Visibility=Visibility.Collapsed;
+       ReportFailures();
        bool error=result!=null&&result!="已停止";
        string label=error?"异常中止":result=="已停止"?"已停止":once?"试点已发送":"执行完成";
        string desc=error?"打开连点器查看原因":once?"请检查目标是否响应":
            info.Sent==0?"本次未发出动作":"最后进度   第 "+info.Round+" 轮   ·   步骤 "+info.Step;
-       Present(label,error?Failed:Faded,desc,"",info);
+       Present(label+"  #"+taskId,error?Failed:Faded,desc,"",info);
        summaryTimeout.Stop();summaryTimeout.Start();
     }
     static string PauseMessage(string why){

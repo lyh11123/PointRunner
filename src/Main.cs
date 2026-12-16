@@ -48,6 +48,7 @@ namespace PointRunner {
     Button Btn(string key){return E<Button>(key);}
     TextBlock Txt(string key){return E<TextBlock>(key);}
     internal ListBox rows;
+    Row editingRow;
     List<Row> lines=new List<Row>();
     CheckBox forever;
     volatile bool closed;
@@ -90,7 +91,19 @@ namespace PointRunner {
           w.MinWidth=540;w.MinHeight=380;
        }
        w.Width=Math.Min(w.Width,area.Width);w.Height=Math.Min(w.Height,area.Height);
-       rows.SelectionChanged+=(o,e)=>{if(!quiet) Inspect();};
+       rows.SelectionChanged+=(o,e)=>{
+          if(quiet)return;
+          // Inspect replaces the text boxes. Never discard a pending invalid
+          // value and silently arm a stale coordinate when the selection changes.
+          if(invalid&&editingRow!=null){
+             quiet=true;
+             try{rows.UnselectAll();rows.SelectedItem=editingRow;}
+             finally{quiet=false;}
+             Note("请先修正当前步骤标红的数值，再切换步骤。",true);
+             return;
+          }
+          Inspect();
+       };
        foreach(string k in keys)Box(k).TextChanged+=(o,e)=>Changed();
        foreach(string k in actionNames)E<RadioButton>(k).Checked+=(o,e)=>Changed();
        forever.Checked+=(o,e)=>Changed();forever.Unchecked+=(o,e)=>Changed();
@@ -103,6 +116,7 @@ namespace PointRunner {
        saveTimer.Interval=TimeSpan.FromMilliseconds(350);
        saveTimer.Tick+=(o,e)=>Save();
        w.SourceInitialized+=(o,e)=>{
+          if(library.SaveBlockReason!=null)return;
           hwnd=new WindowInteropHelper(w).Handle;
           HwndSource.FromHwnd(hwnd).AddHook(Hook);
           if(testing){h6=h8=h9=true;ConfigureCaptureKey(mod=>true);}else Register();
@@ -123,6 +137,11 @@ namespace PointRunner {
          Save();
        };
        SelectPlan(library.Selected);
+       if(library.SaveBlockReason!=null){
+          Txt("SaveStatus").Text="只读 · 请重开";
+          Txt("SaveStatus").Foreground=Red;
+          Txt("SaveStatus").ToolTip=library.SaveBlockReason;
+       }
        if(!String.IsNullOrEmpty(warning))Note(warning,true);
        else Note(P.Background?"就绪  ·  先绑定窗口，选好点位后可试点一次。":"原方案已保留。点「转为后台副本」或新建方案即可使用后台模式。");
     }
@@ -221,6 +240,7 @@ namespace PointRunner {
        Btn("Up").IsEnabled=good&&lo>0;Btn("Down").IsEnabled=good&&hi<lines.Count-1;
        Btn("Ungroup").IsEnabled=good&&P.Steps[lo].Group>0&&P.Steps[lo].Group==P.Steps[hi].Group;
        Txt("HeadStep").Text=one?"步骤 "+(lo+1):rows.SelectedItems.Count>1?"已选 "+rows.SelectedItems.Count+" 步":"步骤设置";
+       editingRow=one?lines[lo]:null;
        var v=one?P.Steps[lo]:new ClickStep();
        Box("StepName").Text=one?v.Name:"";Box("CoordX").Text=one?v.X.ToString():"";Box("CoordY").Text=one?v.Y.ToString():"";
        Box("Amount").Text=v.Count.ToString();Box("Gap").Text=v.IntervalMs.ToString();Box("Delay").Text=v.AfterMs.ToString();
@@ -259,6 +279,7 @@ namespace PointRunner {
           Row rr=(Row)rows.SelectedItem;
           int x,y,ct,gap,after;
           bool ok=Read("CoordX",-99999999,99999999,out x)&Read("CoordY",-99999999,99999999,out y)&Read("Amount",1,999999,out ct)&Read("Gap",1,3600000,out gap)&Read("Delay",0,3600000,out after);
+          if(invalid&&ok&&!badRounds)Note("当前步骤已更新。");
           invalid=!ok;
           if(ok){
              var st=rr.Value;
@@ -279,6 +300,7 @@ namespace PointRunner {
     }
 
     bool Ready(){
+       if(library.SaveBlockReason!=null){Note(library.SaveBlockReason,true);return false;}
        if(invalid||badRounds){Note("请修正标红的数值，整套循环应为 1 到 999999 轮。",true);if(w.WindowState==WindowState.Minimized)ShowEditor();return false;}
        return true;
     }
@@ -328,7 +350,7 @@ namespace PointRunner {
        ChangeRows(next,next+b-a,"已复制选中的步骤。");
     }
     void Remove(){
-       int a,b;if(!Range(out a,out b))return;
+       int a,b;if(!Ready()||!Range(out a,out b))return;
        if(b>a && !Confirm("确定删除第 "+(a+1)+" 至第 "+(b+1)+" 步？"))return;
        Plans.Remove(P,a,b);ChangeRows(a,a,"已删除选中的步骤。");
     }
@@ -347,7 +369,7 @@ namespace PointRunner {
        ChangeRows(a,b,"已设置局部循环，共执行 "+v+" 遍。");
     }
     void Ungroup(){
-       int a,b;if(!Range(out a,out b))return;
+       int a,b;if(!Ready()||!Range(out a,out b))return;
        Plans.Ungroup(P,a);ChangeRows(a,b,"已取消该组循环，保留原有步骤。");
     }
     void Menu(Button src,List<KeyValuePair<string,Action>> actions){
@@ -367,6 +389,8 @@ namespace PointRunner {
           int j=i;
           var job=FindJob(library.Items[i].Data);
           string suffix=job==null?"":"    #"+job.Id+"  "+job.State;
+          int failed;
+          if(job==null&&failures.TryGetValue(library.Items[i].Data,out failed))suffix="    #"+failed+"  异常中止";
           items.Add(new KeyValuePair<string,Action>((i==library.Selected?"✓   ":"     ")+library.Items[i].Title.Replace("_","__")+suffix,
              ()=>SwitchPlan(j)));
        }
@@ -393,7 +417,7 @@ namespace PointRunner {
     void DeletePlan(){
        if(active)return;
        if(!Confirm("确定删除「"+library.Items[library.Selected].Title+"」和其中的全部步骤？"))return;
-       outcomes.Remove(P);sessions.Remove(P);library.Items.RemoveAt(library.Selected);
+       failures.Remove(P);outcomes.Remove(P);sessions.Remove(P);library.Items.RemoveAt(library.Selected);
        if(library.Items.Count==0)library.Items.Add(new NamedPlan{Title="默认方案",Data=new Plan{Background=true}});
        SelectPlan(Math.Min(library.Selected,library.Items.Count-1));Mark();Save();Note("已删除方案。");
     }

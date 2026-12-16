@@ -28,7 +28,8 @@ namespace PointRunner {
        }
     }
 
-    int nextId;
+    int nextId, batchStart;
+    readonly Dictionary<Plan,int> failures=new Dictionary<Plan,int>();
     readonly Dictionary<Plan,Playback> jobs=new Dictionary<Plan,Playback>();
     readonly Dictionary<Plan,string> outcomes=new Dictionary<Plan,string>();
     Playback FindJob(Plan p){Playback j;return jobs.TryGetValue(p,out j)?j:null;}
@@ -48,7 +49,8 @@ namespace PointRunner {
        var j=new Playback(++nextId,P,runtime,trial);
        if(runtime.Background)RouteTo(j,target);
        j.Starter.Tick+=(o,e)=>BeginRun(j);
-       jobs.Add(P,j);outcomes.Remove(P);
+       if(jobs.Count==0)batchStart=j.Id;
+       jobs.Add(P,j);outcomes.Remove(P);failures.Remove(P);
        j.Starter.Start();
        SetState();
        w.WindowState=WindowState.Minimized;
@@ -58,6 +60,12 @@ namespace PointRunner {
     void SetState(){
        var j=Current;
        bool busy=j!=null, exclusive=HasForeground;
+       if(library.SaveBlockReason!=null){
+          E<Border>("TargetBar").IsEnabled=E<Grid>("EditZone").IsEnabled=false;
+          E<StackPanel>("ProfileBar").IsEnabled=E<StackPanel>("Options").IsEnabled=false;
+          Btn("Tasks").IsEnabled=Btn("Go").IsEnabled=Btn("Stop").IsEnabled=Btn("StopAll").IsEnabled=false;
+          return;
+       }
        E<Border>("TargetBar").IsEnabled=!busy&&!exclusive;
        E<Grid>("EditZone").IsEnabled=!busy;
        E<StackPanel>("ProfileBar").IsEnabled=!exclusive;
@@ -74,7 +82,7 @@ namespace PointRunner {
     void ShowPlanStatus(){
        var j=Current;string previous;
        if(j!=null)Note("#"+j.Id+"  "+j.State+"    "+(j.Issue??j.Progress),j.Issue!=null);
-       else if(outcomes.TryGetValue(P,out previous))Note(previous);
+       else if(outcomes.TryGetValue(P,out previous))Note(previous,failures.ContainsKey(P));
        else if(!P.Background&&jobs.Count>0)Note("前台模式会移动鼠标，请先停止其他任务。",true);
        else Note("已切换至 "+library.Items[library.Selected].Title);
     }
@@ -106,10 +114,9 @@ namespace PointRunner {
           if(why!=null){Block(j,why);return;}
        }
        CloseIssue(j);j.Paused=false;j.Issue=j.PauseCause=null;
-       j.Progress="准备继续";
        j.Starter.Start();
        SetState();
-       if(j==Current)w.WindowState=WindowState.Minimized;
+       if(j==Current){ShowPlanStatus();w.WindowState=WindowState.Minimized;}
        if(j.Runtime.Background)PaintFeedback();
        else Overlay("准备继续    ·    F8 暂停    F9 全停");
     }
@@ -133,6 +140,7 @@ namespace PointRunner {
        }
        if(j.Worker!=null){
           j.Worker.Resume();
+          if(j==Current)ShowPlanStatus();
           if(!runtime.Background)Overlay("正在运行    ·    F8 暂停    F9 停止");
           return;
        }
@@ -194,6 +202,10 @@ namespace PointRunner {
        bool bg=j.Runtime.Background;
        string text=result??(j.Trial?"已发送一次动作，请查看目标窗口是否响应。":"执行完成，共 "+j.Runtime.Rounds+" 轮。");
        if(bg)text+="   "+SentTotal(ending)+"   ·   "+When(ending);
+       if(result!=null&&result!="已停止"){
+          failures[j.Source]=j.Id;
+          text="#"+j.Id+"  "+text;
+       }
        outcomes[j.Source]=text;
        SetState();
        if(selected){
@@ -201,7 +213,7 @@ namespace PointRunner {
           UpdateTarget();Note(text,result!=null&&result!="已停止");
        }
        if(!bg)ShowEditor();
-       else if(jobs.Count==0)EndFeedback(ending,result,j.Trial);
+       else if(jobs.Count==0)EndFeedback(ending,result,j.Trial,j.Id);
        else PaintFeedback();
     }
  }
