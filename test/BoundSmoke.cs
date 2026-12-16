@@ -88,6 +88,131 @@ class BoundSmoke {
     button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
  }
  static void OpenEditor(){u.w.WindowState=WindowState.Normal;Spin(120);}
+ static void SelectPlan(int index){
+    typeof(MainApp).GetMethod("SelectPlan",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(u,new object[]{index});
+ }
+ static void CheckDifferentWindows(){
+    const string left="child:201:1:10,15|child:202:0:10,15|";
+    const string right="cover:204:2:70,38|cover:205:0:70,38|";
+    Get<TextBox>("Delay").Text="75";Get<TextBox>("Rounds").Text="1000";
+    Key(2);OpenEditor(); // Restore during the startup delay.
+    Assert(Get<Button>("Choose").IsEnabled,"can switch plans with a background task starting");
+    Await(()=>u.engine!=null&&u.engine.Snapshot.Sent>0,"restoring during startup does not cancel the first task");
+    Assert(!Get<TextBox>("Delay").IsEnabled,"running plan remains read-only");
+    var a=u.engine;
+    u.library.Items.Add(new NamedPlan{Title="第二个窗口",Data=new Plan{Background=true}});
+    SelectPlan(1);
+    Assert(u.engine==null&&Get<Button>("BindTarget").IsEnabled,"idle plan can bind while the first task runs");
+    Click("BindTarget");Spin(70);
+    Assert(u.w.WindowState==WindowState.Minimized,"picker opens while the first task runs");
+    Key(4);Spin(100);
+    Assert(u.w.WindowState!=WindowState.Minimized&&u.P.ClientWidth==0,"F7 cancels just the picker");
+    Click("BindTarget");Spin(70);Key(1);Key(1);Key(4);Spin(100);
+    Assert(u.w.WindowState!=WindowState.Minimized&&u.P.Steps.Count==1,"F7 ends capture and keeps the new step");
+    Get<TextBox>("CoordX").Text="70";Get<TextBox>("CoordY").Text="38";
+    Get<RadioButton>("Right").IsChecked=true;
+    Get<TextBox>("Delay").Text="80";Get<TextBox>("Rounds").Text="1000";
+    Key(2);
+    Await(()=>u.engine!=null&&u.engine!=a&&u.engine.Snapshot.Sent>0,"second window started its own task");
+    var b=u.engine;
+    Command("events");
+    long a0=a.Snapshot.Sent,b0=b.Snapshot.Sent;
+    Await(()=>a.Snapshot.Sent>=a0+3&&b.Snapshot.Sent>=b0+3,"both workers progress concurrently");
+    string events=Command("events");
+    Assert(events.Contains(left)&&events.Contains(right),"each window receives its own coordinates and button");
+    OpenEditor();
+    Await(()=>Get<Button>("Tasks").IsEnabled&&StatusText().Contains("#1")&&StatusText().Contains("#2"),
+       "status shows both task IDs while editing");
+    Screen("parallel",u.w);Screen("parallel-status",Status());
+    Key(2);
+    Await(()=>b.IsPaused&&!a.IsPaused,"F8 pauses only the selected plan");
+    Spin(50);Command("events");a0=a.Snapshot.Sent; // Drain any gesture already being posted.
+    Await(()=>a.Snapshot.Sent>=a0+3,"first task continues while second is paused");
+    events=Command("events");
+    Assert(events.Contains(left)&&!events.Contains("cover:"),"no delivery to the paused window");
+    b0=b.Snapshot.Sent;Key(2);
+    Await(()=>b.Snapshot.Sent>b0,"F8 resumes the selected plan");
+    Command("rename");
+    Await(()=>a.IsPaused&&!b.IsPaused&&Popup()!=null,"changed title pauses only the affected non-selected task");
+    b0=b.Snapshot.Sent;
+    Await(()=>b.Snapshot.Sent>=b0+3,"second window keeps receiving gestures during a target warning");
+    Assert(Command("restoreName").Contains(right),"unaffected window still receives right clicks");
+    OpenEditor();SelectPlan(0);
+    Assert(u.engine==a&&Get<Button>("Stop").IsEnabled,"paused task is selectable");
+    Click("Stop");
+    Await(()=>u.engine==null&&!a.Running,"editor Stop ends the selected task");
+    b0=b.Snapshot.Sent;
+    Await(()=>b.Snapshot.Sent>=b0+3&&Popup()==null,"stopping one task clears its warning and leaves the other running");
+    SelectPlan(1);Click("Stop");
+    Await(()=>u.engine==null&&!b.Running,"second task can be stopped independently");
+    Command("events");
+ }
+ static void CheckSharedWindow(){
+    // Two independent bindings to the cover HWND. Both runs end with a long
+    // wait so a lock held beyond a single gesture would strand the other run.
+    Get<TextBox>("Rounds").Text="1";Get<TextBox>("Amount").Text="24";
+    Get<TextBox>("Gap").Text="1";Get<TextBox>("Delay").Text="0";
+    u.P.Steps.Add(new ClickStep{X=82,Y=50,Count=24,IntervalMs=1,AfterMs=60000});
+    var shared=new Plan{Background=true};
+    shared.Steps.Add(new ClickStep{X=92,Y=60,Button=2,Count=48,IntervalMs=1,AfterMs=60000});
+    u.library.Items.Add(new NamedPlan{Title="同一窗口双击",Data=shared});
+    SelectPlan(2);Click("BindTarget");Spin(100);
+    // The warning and editor can change Z-order. Bring our own second fixture back to the pick point.
+    Command("removeCover");Command("cover");Spin(120);Key(1);Spin(100);
+    Assert(Get<Button>("TryOne").IsEnabled,"same-window target is bound: "+Get<TextBlock>("Status").Text);
+    Key(2);Assert(!Get<Grid>("EditZone").IsEnabled,"same-window task starts: "+Get<TextBlock>("Status").Text);
+    u.w.WindowState=WindowState.Normal;SelectPlan(1);Key(2);OpenEditor();
+    Await(()=>u.engine!=null,"second binding runs on the same HWND");
+    var b=u.engine;
+    SelectPlan(2);
+    Await(()=>u.engine!=null&&u.engine!=b,"first binding still runs on that HWND");
+    var c=u.engine;
+    Await(()=>b.Snapshot.Sent==48&&c.Snapshot.Sent==48&&b.Snapshot.RemainingMs>0&&c.Snapshot.RemainingMs>0,
+        "both same-window tasks finish their gestures before either wait expires");
+    SelectPlan(0);Click("BindTarget");Spin(70);
+    Assert(u.w.WindowState==WindowState.Minimized,"can pick another window during concurrent playback");
+    Key(3);
+    Await(()=>!b.Running&&!c.Running&&u.w.WindowState!=WindowState.Minimized,"F9 exits the picker and stops all background waits");
+    const string right="cover:204:2:70,38|cover:205:0:70,38|";
+    const string left="cover:201:1:82,50|cover:202:0:82,50|";
+    const string dbl="cover:201:1:92,60|cover:202:0:92,60|cover:203:1:92,60|cover:202:0:92,60|";
+    string events=Command("events");
+    Assert(Regex.Matches(events,Regex.Escape(right)).Count==24&&Regex.Matches(events,Regex.Escape(left)).Count==24&&
+        Regex.Matches(events,Regex.Escape(dbl)).Count==48&&events.Length==24*(right.Length+left.Length)+48*dbl.Length,
+        "one HWND receives exactly 96 intact gestures without interleaving their mouse messages");
+ }
+ static void CheckForeground(System.Drawing.Point point){
+    // The foreground path is always injected. No system mouse input is used.
+    int calls=0;
+    var previous=u.fake;
+    u.fake=s=>Interlocked.Increment(ref calls);
+    var legacy=new Plan();
+    legacy.Steps.Add(new ClickStep{X=point.X,Y=point.Y,AfterMs=60000});
+    u.library.Items.Add(new NamedPlan{Title="前台互斥测试",Data=legacy});
+    Key(2);OpenEditor();
+    Await(()=>u.engine!=null&&u.engine.Snapshot.Sent>0,"background task started for foreground exclusion check");
+    var background=u.engine;
+    SelectPlan(u.library.Items.Count-1);
+    Key(2);Spin(650);
+    Assert(u.engine==null&&calls==0&&background.Running&&!background.IsPaused,
+        "cannot launch a foreground task alongside a background task");
+    Key(3);Await(()=>!background.Running&&Get<Button>("Go").IsEnabled,
+        "F9 stops the background task from an idle foreground plan");
+    Command("events");
+    Key(2);
+    Await(()=>u.engine!=null&&u.engine.Snapshot.Sent==1&&calls==1,"foreground runs alone through the injected action");
+    var foreground=u.engine;
+    OpenEditor();
+    Await(()=>foreground.IsPaused,"restoring the editor still pauses foreground playback");
+    if(Get<Button>("Choose").IsEnabled){
+       SelectPlan(0);Key(2);Spin(650);
+    }
+    Assert(foreground.Running&&foreground.IsPaused&&Command("events")=="",
+        "a paused foreground task still excludes background delivery");
+    Key(3);SelectPlan(u.library.Items.Count-1);
+    Await(()=>!foreground.Running&&u.engine==null,"F9 stops the paused foreground task");
+    u.fake=previous;
+ }
  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr w,int index);
  [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(System.Drawing.Point pos);
  static void CheckCoverage(string gesture){
@@ -136,6 +261,13 @@ class BoundSmoke {
     Assert(u.P.ClientWidth==160&&u.P.Steps.Count==0&&u.w.WindowState==WindowState.Minimized,"bind does not capture");
     Key(1);Command("cover");Key(1);Spin(90);Key(3);Spin(120);
     Assert(u.P.Steps.Count==1&&u.P.Steps[0].X==40&&u.P.Steps[0].Y==35,"reject capture from cover");
+    var cover=new IntPtr(Int64.Parse(Command("coverHandle")));
+    u.picker=()=>WindowTarget.PickAt(pt,cover);
+    CheckDifferentWindows();
+    CheckSharedWindow();
+    u.picker=()=>WindowTarget.PickAt(pt,root);
+    SelectPlan(0);CheckForeground(pt);
+    SelectPlan(0);u.library.Items.RemoveRange(1,3);
     Get<TextBox>("Delay").Text="200";
     Get<TextBox>("Rounds").Text="100";
     Key(2);
@@ -187,7 +319,7 @@ class BoundSmoke {
     original.Steps.Add(new ClickStep{X=pt.X,Y=pt.Y,Count=3,IntervalMs=87});
     original.Steps.Add(new ClickStep{X=pt.X+300,Y=pt.Y,Count=1});
     u.library.Items.Add(new NamedPlan{Title="旧测试方案",Data=original});
-    typeof(MainApp).GetMethod("SelectPlan",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(u,new object[]{1});
+    SelectPlan(1);
     Click("BindTarget");Spin(80);Key(1);Key(3);Spin(140);
     Assert(u.library.Items.Count==2&&u.P==original&&original.Steps[0].X==pt.X,"conversion transactional on failure");
     original.Steps[1].X=pt.X+12;

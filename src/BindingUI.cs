@@ -12,9 +12,9 @@ namespace PointRunner {
  internal sealed partial class MainApp {
     readonly Dictionary<Plan,WindowTarget> sessions=new Dictionary<Plan,WindowTarget>();
     WindowTarget SelectedTarget {get{WindowTarget t;return sessions.TryGetValue(P,out t)?t:null;}}
-    volatile WindowTarget currentTarget;
+    Playback warningJob;
     readonly DispatcherTimer watcher=new DispatcherTimer(), noticeTimer=new DispatcherTimer();
-    bool picking,trial,testingMode;
+    bool picking,testingMode;
     Window warningBox;
     TextBlock issueText;
     Button resumeButton;
@@ -33,7 +33,7 @@ namespace PointRunner {
        watcher.Start();
     }
     void EndTargets(){
-       watcher.Stop();noticeTimer.Stop();CloseIssue();DisposeFeedback();
+       watcher.Stop();noticeTimer.Stop();CloseIssue(warningJob);DisposeFeedback();
        sessions.Clear();
     }
     void Flash(string text){
@@ -42,7 +42,7 @@ namespace PointRunner {
     }
     void Message(string info,bool error=true){
        Note(info,error);
-       if(recording||picking)Overlay(info+"     F6 重试    F9 "+(active?"停止任务":"退出"));
+       if(recording||picking)Overlay(info+"     F6 重试    F7 返回    F9 全停");
        else Flash(info);
     }
     static string Shape(int width,int height){return width+" × "+height;}
@@ -74,7 +74,7 @@ namespace PointRunner {
        Txt("TargetTip").Text=tip;Txt("TargetTip").ToolTip=tip;
        Txt("TargetTip").Foreground=reason!=null?Red:Muted;
        Btn("BindTarget").Content=!bg?"转为后台副本":t!=null?"重新绑定":"绑定窗口";
-       Btn("BindTarget").ToolTip=!bg?"用当前目标窗口换算全部旧点，旧方案会保留。":"移到目标内容区按 F6 绑定。F9 取消。";
+       Btn("BindTarget").ToolTip=!bg?"用当前目标窗口换算全部旧点，旧方案会保留。":"移到目标内容区按 F6 绑定。F7 取消，F9 全停。";
        Btn("BindTarget").IsEnabled=ready;
        Btn("TryOne").Visibility=bg?Visibility.Visible:Visibility.Collapsed;
        Btn("TryOne").IsEnabled=bg&&usable&&rows.SelectedItems.Count==1;
@@ -84,17 +84,20 @@ namespace PointRunner {
        Btn("Capture").Content=bg&&!usable?"绑定并取点":"连续取点   F6";
        Txt("EmptyHead").Text=bg&&!usable?"先绑定窗口，再按 F6 取点":"鼠标移到目标位置，按 F6 取点";
        Txt("EmptyLine").Text=bg&&!usable?"点「绑定窗口」，把鼠标移到要操作的内容区。":"每按一次添加一步，取点时不会点击目标。";
-       Txt("EmptyLast").Text=bg&&!usable?"第一次按 F6 绑定，随后按 F6 记录，按 F9 返回。":"需要让出屏幕时，点击上方「连续取点」。";
+       Txt("EmptyLast").Text=bg&&!usable?"第一次按 F6 绑定，随后按 F6 记录，按 F7 返回。":"需要让出屏幕时，点击上方「连续取点」。";
     }
     void MonitorTarget(){
-       if(closed||picking||modal)return;
-       if(active){
-          if(!runtime.Background||canceling)return;
-          if(paused&&warningBox==null)return;
-          string why=TargetStatus(currentTarget);
-          if(!paused&&why!=null)Block(why);
-          else if(warningBox!=null)resumeButton.IsEnabled=why==null;
-       }else if(P.Background&&SelectedTarget!=null&&TargetStatus(SelectedTarget)!=lastCheck)UpdateTarget();
+       if(closed)return;
+       foreach(var j in jobs.Values.ToArray()){
+          if(!j.Runtime.Background||j.Canceling)continue;
+          if(!j.Paused){
+             string why=TargetStatus(j.Target);
+             if(why!=null)Block(j,why);
+          }
+          if(j.Issue!=null&&warningBox==null&&!picking&&!recording&&!modal)ShowIssue(j);
+       }
+       if(warningBox!=null)resumeButton.IsEnabled=!modal&&!recording&&!picking&&TargetStatus(warningJob.Target)==null;
+       if(!active&&P.Background&&SelectedTarget!=null&&TargetStatus(SelectedTarget)!=lastCheck)UpdateTarget();
     }
     bool CanRecord(){
        if(!P.Background)return true;
@@ -103,11 +106,12 @@ namespace PointRunner {
        Message(why);return false;
     }
     void StartPicker(){
-       if(closed||!Ready()||recording||picking||canceling||!h6||!h9)return;
-       if(active&&!paused)return;
-       CloseIssue();picking=true;
+       if(closed||!Ready()||recording||picking||!h6||!h9||HasForeground)return;
+       if(active&&(!Current.Paused||Current.Canceling))return;
+       if(!h7&&jobs.Count>0){Note("F7 被占用，请先释放热键再取点。",true);return;}
+       CloseIssue(warningJob);picking=true;
        w.WindowState=WindowState.Minimized;
-       Overlay((active?"重新绑定":P.Background?"绑定窗口":"转换为后台副本")+"   ·   鼠标移到目标内容区，按 F6 确认    F9 "+(active?"停止":"取消"));
+       Overlay((active?"重新绑定":P.Background?"绑定窗口":"转换为后台副本")+"   ·   鼠标移到目标内容区，按 F6 确认    F7 取消    F9 全停");
     }
     static void VerifyLayout(Plan p,WindowTarget t){
        if(!p.Background||p.Steps.Count==0)return;
@@ -145,11 +149,11 @@ namespace PointRunner {
                 var step=bound.Steps[i];
                 G.Point pt;
                 try{pt=selected.ToClient(step.X,step.Y);}
-                catch(InvalidOperationException){throw new InvalidOperationException("第 "+(i+1)+" 步无法转换。请把窗口放回原位，或按 F9 后新建方案。");}
+                catch(InvalidOperationException){throw new InvalidOperationException("第 "+(i+1)+" 步无法转换。请把窗口放回原位，或按 F7 后新建方案。");}
                 step.X=pt.X;step.Y=pt.Y;
              }
           }else VerifyLayout(bound,selected);
-          if(active)CheckSteps(runtime,selected);
+          if(active)CheckSteps(Current.Runtime,selected);
           else if(convert)CheckSteps(bound,selected);
           string why=TargetStatus(selected);if(why!=null)throw new InvalidOperationException(why);
        }catch(Exception ex){Message(ex.Message);return;}
@@ -165,13 +169,13 @@ namespace PointRunner {
        }
        UpdateTarget();Mark();Save();
        if(active){
-          currentTarget=selected;
-          Block("已重新绑定 "+selected.AppName+"。请核对窗口中的页面和点位，确认后继续。");
+          RouteTo(Current,selected);
+          Block(Current,"已重新绑定 "+selected.AppName+"。请核对窗口中的页面和点位，确认后继续。");
           return;
        }
        if(record){
           Capture(replace);
-          if(!replace)Overlay("已绑定 "+selected.AppName+"    ·    F6 记录点位    F9 返回");
+          if(!replace)Overlay("已绑定 "+selected.AppName+"    ·    F6 记录点位    F7 返回");
        }else{
           ShowEditor();Note(convert?"已创建后台副本，原方案已保留。请检查点位后再试点。":"已绑定 "+selected.AppName+"。请核对点位，选中一步试点。");
        }
@@ -182,17 +186,22 @@ namespace PointRunner {
        if(!active){Note("已取消选择窗口。");ShowEditor();}
     }
 
-    void CloseIssue(){
-       if(warningBox==null)return;
-       var prior=warningBox;warningBox=null;prior.Close();
+    void CloseIssue(Playback j){
+       if(warningBox==null||warningJob!=j)return;
+       var prior=warningBox;warningBox=null;warningJob=null;prior.Close();
     }
-    void Block(string why){
-       if(closed||!active||canceling||!runtime.Background||picking)return;
-       if(!paused)Pause(PauseMessage(why));
-       else pauseCause=PauseMessage(why);
-       if(hud!=null)hud.Hide();
-       Note("已暂停。"+why,true);
+    void Block(Playback j,string why){
+       if(!IsLive(j)||j.Canceling||!j.Runtime.Background)return;
+       j.Issue=why;
+       if(!j.Paused)Pause(j,PauseMessage(why));
+       else j.PauseCause=PauseMessage(why);
+       if(j==Current&&!picking)ShowPlanStatus();
+       if(!picking&&!recording&&!modal&&(warningBox==null||warningJob==j))ShowIssue(j);
+       PaintFeedback();
+    }
+    void ShowIssue(Playback j){
        if(warningBox==null){
+          warningJob=j;
           var work=SystemParameters.WorkArea;
           var win=new Window{Title="多点连点器 · 已暂停",Width=410,SizeToContent=SizeToContent.Height,
              Topmost=true,ShowActivated=false,ShowInTaskbar=false,ResizeMode=ResizeMode.NoResize,
@@ -200,28 +209,35 @@ namespace PointRunner {
              WindowStartupLocation=WindowStartupLocation.Manual,
              Left=Math.Max(work.Left,work.Right-428),Top=Math.Max(work.Top,work.Bottom-214)};
           var body=new StackPanel();
-          body.Children.Add(new TextBlock{Text="后台连点已暂停",Foreground=Dark,FontSize=17,FontWeight=FontWeights.Bold});
+          body.Children.Add(new TextBlock{Text="后台连点已暂停    #"+j.Id,Foreground=Dark,FontSize=17,FontWeight=FontWeights.Bold});
           issueText=new TextBlock{TextWrapping=TextWrapping.Wrap,Foreground=Dark,Margin=new Thickness(0,8,0,5)};
           body.Children.Add(issueText);
-          body.Children.Add(new TextBlock{Text="核对窗口后方可继续。关闭本提示将停止任务。",Foreground=Muted,FontSize=12});
+          body.Children.Add(new TextBlock{Text="请核对目标。关闭此提示只停止本任务，F9 全停。",Foreground=Muted,FontSize=12});
           var actions=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,15,0,0),HorizontalAlignment=HorizontalAlignment.Right};
-          resumeButton=new Button{Content="继续   F8",Style=(Style)w.FindResource("Solid"),Width=98};
+          resumeButton=new Button{Content="继续此项",Style=(Style)w.FindResource("Solid"),Width=98};
           var change=new Button{Content="重新绑定",Style=(Style)w.FindResource(typeof(Button)),Width=98,Margin=new Thickness(8,0,8,0),IsEnabled=h6};
-          var stop=new Button{Content="停止   F9",Style=(Style)w.FindResource(typeof(Button)),Foreground=Red,Width=98};
+          var stop=new Button{Content="停止此项",Style=(Style)w.FindResource(typeof(Button)),Foreground=Red,Width=98};
           actions.Children.Add(resumeButton);actions.Children.Add(change);actions.Children.Add(stop);body.Children.Add(actions);
-          resumeButton.Click+=(o,e)=>Toggle();change.Click+=(o,e)=>StartPicker();stop.Click+=(o,e)=>Stop();
+          resumeButton.Click+=(o,e)=>Resume(j);
+          change.Click+=(o,e)=>{
+             if(!IsLive(j)||modal||recording||picking||j.Canceling)return;
+             if(Current!=j)SwitchPlan(library.Items.FindIndex(x=>x.Data==j.Source));
+             if(Current==j)StartPicker();
+          };
+          stop.Click+=(o,e)=>StopJob(j);
           win.Content=new Border{Background=Brushes.White,BorderBrush=Teal,BorderThickness=new Thickness(1,4,1,1),Padding=new Thickness(18,15,18,17),Child=body};
-          win.Closed+=(o,e)=>{if(win==warningBox){warningBox=null;if(!closed)Stop();}};
+          win.Closed+=(o,e)=>{if(win==warningBox){warningBox=null;warningJob=null;if(!closed)StopJob(j);}};
           win.SizeChanged+=(o,e)=>win.Top=Math.Max(work.Top,work.Bottom-win.ActualHeight-18);
           warningBox=win;
        }
-       issueText.Text=why;
-       resumeButton.IsEnabled=TargetStatus(currentTarget)==null;
+       issueText.Text=j.Issue;
+       resumeButton.IsEnabled=TargetStatus(j.Target)==null;
        if(!warningBox.IsVisible)warningBox.Show();
        PaintFeedback();
     }
     void StartRun(bool testOne){
-       if(active||recording||picking||canceling||closed||!Ready())return;
+       if(active||recording||picking||closed||!Ready())return;
+       if(HasForeground||(!P.Background&&jobs.Count>0)){Note("前台模式独占鼠标，请先停止其他任务。",true);return;}
        if(!h8||!h9){Note(hotProblem,true);return;}
        var p=Plans.Copy(P);
        if(testOne){
@@ -245,26 +261,14 @@ namespace PointRunner {
           }
           if(!Confirm("当前是前台方案，运行时会移动真实鼠标，切换窗口可能误点。\n\n仍要以前台模式开始吗？要同时操作其他程序，请选「否」后点「转为后台副本」。"))return;
        }
-       Save();
-       currentTarget=selected;trial=testOne;
-       runtime=p;active=true;paused=false;starting=true;epoch++;
-       SetState();progress="准备开始";
-       w.WindowState=WindowState.Minimized;
-       NewFeedback();
-       if(!runtime.Background)Overlay("准备开始    ·    F8 暂停    F9 停止");
-       starter.Start();
-    }
-    void DispatchBackground(ClickStep step){
-       var target=currentTarget;
-       if(target==null)throw new TargetUnavailableException("尚未绑定目标窗口。");
-       target.Post(step);
+       Save();Launch(p,selected,testOne);
     }
     void Help(){
        modal=true;try{
           MessageBox.Show(w,
-            "1. 新建方案，点「绑定窗口」。鼠标移到目标内容区，按 F6 确认。再按 F6 逐个取点，按 F9 返回。旧方案请先把窗口放回原位，点「转为后台副本」后按 F6。原方案会保留。\n\n"+
+            "1. 新建方案，点「绑定窗口」。鼠标移到目标内容区，按 F6 确认。再按 F6 逐个取点，按 F7 返回。旧方案请先把窗口放回原位，点「转为后台副本」后按 F6。原方案会保留。\n\n"+
             "2. 选中一步可设左键、右键、双击、次数、间隔和等待。按住 Shift 连选几行可设局部循环。试点一次会实际发送所选的一次动作，请选择无风险的按钮观察效果。\n\n"+
-            "3. F8 开始、暂停或继续，F9 停止。后台运行时，右上角常驻小浮窗显示已发出的动作数、最近发送时间和剩余等待，不拦截鼠标。切回本工具会暂停，结束后从任务栏打开。窗口被遮住或移动可以继续，最小化、标题或尺寸变化会提示。关闭后需重新绑定。\n\n"+
+            "3. F7 结束取点。F8 开始、暂停或继续当前方案，F9 停止所有任务。后台运行时，右上角常驻小浮窗显示已发出的动作数、最近发送时间和剩余等待，不拦截鼠标。打开编辑器不暂停后台任务。可切换方案并启动其他任务，点「任务」查看和管理。同一窗口每次只发送一个完整动作，等待期间其他方案可能插入。前台模式独占，切回会暂停。窗口被遮住或移动可以继续，最小化、标题或尺寸变化会提示。关闭后需重新绑定。\n\n"+
             "4. 目标程序可能忽略消息、弹出菜单或自行切换焦点。窗口不变时无法识别内部页面变化，请勿切换同一窗口的标签页或滚动内容。不要用于付款、删除等操作。蓝绿色的后台方案不会自动改用真实鼠标。\n\n"+
             "方案保存在本机。重新启动后要重新选择窗口。更多示例见程序旁的「使用说明.txt」。",
             "多点连点器 · 使用说明",MessageBoxButton.OK,MessageBoxImage.Information);

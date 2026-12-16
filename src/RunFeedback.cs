@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -11,7 +12,7 @@ namespace PointRunner {
     Window statusBar;
     TextBlock runLabel,runCounter,runClock,runDetail,runWait;
     Border runDot,runCard;
-    string pauseCause;
+    TextBlock otherTasks;
     readonly DispatcherTimer statusTick=new DispatcherTimer(DispatcherPriority.Background);
     readonly DispatcherTimer summaryTimeout=new DispatcherTimer();
     static readonly Brush Live=Paint("#70EDC2"), OnHold=Paint("#FFD16F"),
@@ -58,6 +59,9 @@ namespace PointRunner {
        runClock=FeedbackLabel(12,Faded,false);
        var name=FeedbackLabel(12,Faded,false);name.Text="多点连点器";
        panel.Children.Add(FeedbackLine(name,runClock,6));
+       otherTasks=FeedbackLabel(12,Faded,false);
+       otherTasks.Margin=new Thickness(0,6,0,0);otherTasks.Visibility=Visibility.Collapsed;
+       panel.Children.Add(otherTasks);
        runCard=new Border{Background=PanelInk,CornerRadius=new CornerRadius(10),BorderThickness=new Thickness(1),
           BorderBrush=Paint("#38536B"),Padding=new Thickness(14,10,14,10),Child=panel};
        statusBar=new Window{Title="多点连点器 · 运行状态",Content=runCard,WindowStyle=WindowStyle.None,
@@ -92,33 +96,48 @@ namespace PointRunner {
        statusBar.Top=area.Top+48;
        if(!statusBar.IsVisible)statusBar.Show();
     }
-    void NewFeedback(){
-       HideFeedback();
-       pauseCause=null;
-       if(!runtime.Background)return;
+    void NewFeedback(Playback task){
+       summaryTimeout.Stop();
+       if(!task.Runtime.Background){HideFeedback();return;}
        noticeTimer.Stop();if(hud!=null)hud.Hide();
        PaintFeedback();statusTick.Start();
     }
+    string TaskLine(Playback j){
+       var s=j.Snapshot;
+       return "#"+j.Id+"  "+j.State+"   ·   "+s.Sent+" 次   ·   "+
+          (s.Sent==0?"—":s.LastSentLocal.ToString("HH:mm:ss",CultureInfo.InvariantCulture))+"   "+DelayLabel(s.RemainingMs);
+    }
     void PaintFeedback(){
-       if(closed||!active||runtime==null||!runtime.Background)return;
-       var data=engine==null?new RunSnapshot():engine.Snapshot;
-       string count=data.Round<=0?"准备发送第一步":trial?"单步试点":
+       if(closed||jobs.Count==0||HasForeground)return;
+       var j=Current??jobs.Values.OrderByDescending(x=>x.Issue!=null).ThenBy(x=>x.Id).First();
+       BuildStatusBar();
+       otherTasks.Visibility=jobs.Count>1?Visibility.Visible:Visibility.Collapsed;
+       if(jobs.Count>1){
+          var other=jobs.Values.Where(x=>x!=j).OrderByDescending(x=>x.Issue!=null).ThenBy(x=>x.Id);
+          otherTasks.Text=String.Join("\n",other.Take(4).Select(TaskLine))+
+             (jobs.Count>5?"\n另有 "+(jobs.Count-5)+" 项，打开任务列表查看":"");
+       }
+       var data=j.Snapshot;
+       var runtime=j.Runtime;
+       string count=data.Round<=0?"准备发送第一步":j.Trial?"单步试点":
           "第 "+data.Round+(runtime.Forever?"":"/"+runtime.Rounds)+" 轮   ·   步骤 "+data.Step+"/"+runtime.Steps.Count;
-       string wait=DelayLabel(data.RemainingMs);
-       if(canceling){Present("正在停止",Faded,count,"",data);return;}
-       if(paused){
-          string reason=picking?"等待重新绑定":pauseCause??"手动暂停";
-          string hint=warningBox!=null?"请检查目标":picking?"F6 确认":
-             wait.Length>0?"剩余 "+wait:"F8 继续";
-          Present("已暂停",OnHold,reason,hint,data);
-       }else if(starting||starter.IsEnabled){
-          Present(data.Sent==0?"准备开始":"准备继续",Live,count,"F9 停止",data);
+       string wait=DelayLabel(data.RemainingMs), id="  #"+j.Id;
+       if(j.Canceling){Present("正在停止"+id,Faded,count,"",data);return;}
+       if(j.Paused){
+          bool rebind=picking&&j==Current;
+          string reason=rebind?"等待重新绑定":j.PauseCause??"手动暂停";
+          string hint=rebind?"F6 确认":j.Issue!=null?"请检查目标":
+             wait.Length>0?"剩余 "+wait:j==Current?"F8 继续":"已暂停";
+          Present("已暂停"+id,OnHold,reason,hint,data);
+       }else if(j.Worker==null||j.Starter.IsEnabled){
+          Present((data.Sent==0?"准备开始":"准备继续")+id,Live,count,"F9 全停",data);
        }else {
-          Present("运行中",Live,count,wait.Length>0?"等待 "+wait:"F8 暂停",data);
+          Present("运行中"+id,Live,count,wait.Length>0?"等待 "+wait:j==Current?"F8 暂停":"F9 全停",data);
        }
     }
     void EndFeedback(RunSnapshot info,string result,bool once){
        statusTick.Stop();
+       if(otherTasks!=null)otherTasks.Visibility=Visibility.Collapsed;
        bool error=result!=null&&result!="已停止";
        string label=error?"异常中止":result=="已停止"?"已停止":once?"试点已发送":"执行完成";
        string desc=error?"打开连点器查看原因":once?"请检查目标是否响应":

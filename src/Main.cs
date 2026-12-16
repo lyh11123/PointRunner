@@ -51,21 +51,17 @@ namespace PointRunner {
     List<Row> lines=new List<Row>();
     CheckBox forever;
     volatile bool closed;
-    bool quiet, dirty, modal, invalid, badRounds, starting, canceling, paused, active;
+    bool quiet, dirty, modal, invalid, badRounds;
     bool recording; int recapture=-1, recorded;
-    bool h6,h8,h9;
+    bool h6,h7,h8,h9;
     Window hud; TextBlock hudText;
-    DispatcherTimer saveTimer=new DispatcherTimer(), starter=new DispatcherTimer();
+    DispatcherTimer saveTimer=new DispatcherTimer();
     static readonly Brush Muted=Paint("#536678"), Dark=Paint("#1B2D40"), Teal=Paint("#086E64"), Red=Paint("#AD2336");
     static readonly Brush Good=Paint("#CCD6E0");
     static Brush Paint(string s){var b=(SolidColorBrush)new BrushConverter().ConvertFromString(s);b.Freeze();return b;}
     string hotProblem="";
     internal IntPtr hwnd;
-    internal Engine engine;
-    Plan runtime;
-    string progress;
-    int epoch;
-    int[] hotcodes={0x75,0x77,0x78};
+    int[] hotcodes={0x75,0x77,0x78,0x76};
     [DllImport("user32.dll")]static extern bool RegisterHotKey(IntPtr hWnd,int id,uint mod,uint key);
     [DllImport("user32.dll")]static extern bool UnregisterHotKey(IntPtr hWnd,int id);
     [DllImport("user32.dll")]static extern int GetWindowLong(IntPtr h,int index);
@@ -101,29 +97,27 @@ namespace PointRunner {
        Bind("Add",()=>AddPoint(true));Bind("Capture",()=>Capture(false));Bind("Retake",()=>Capture(true));
        Bind("Group",SetGroup);Bind("Ungroup",Ungroup);
        Bind("Up",()=>Move(-1));Bind("Down",()=>Move(1));Bind("Dup",Duplicate);Bind("Remove",Remove);
-       SetupTargets();Bind("Go",Toggle);Bind("Stop",Stop);
+       SetupTargets();Bind("Go",Toggle);Bind("Stop",Stop);Bind("StopAll",StopAll);Bind("Tasks",TaskMenu);
        saveTimer.Interval=TimeSpan.FromMilliseconds(350);
        saveTimer.Tick+=(o,e)=>Save();
-       starter.Interval=TimeSpan.FromMilliseconds(390);
-       starter.Tick+=(o,e)=>BeginRun();
        w.SourceInitialized+=(o,e)=>{
           hwnd=new WindowInteropHelper(w).Handle;
           HwndSource.FromHwnd(hwnd).AddHook(Hook);
-          if(testing)h6=h8=h9=true;else Register();
+          if(testing)h6=h7=h8=h9=true;else Register();
           UpdateTarget();
        };
        w.StateChanged+=(o,e)=>{
          if(w.WindowState==WindowState.Minimized || closed)return;
-         if(picking){CancelPick();if(active)Block("已取消重新绑定，请检查目标窗口。");return;}
+         if(picking){ExitCapture();return;}
          if(recording){EndCapture();return;}
-         if(active && !runtime.Background && !paused && !canceling) Pause("切回编辑器");
+         var j=Current;
+         if(j!=null&&!j.Runtime.Background&&!j.Paused)Pause(j,"切回编辑器");
          if(hud!=null)hud.Hide();
        };
        w.Closing+=(o,e)=>{
-         closed=true;EndTargets();starter.Stop();saveTimer.Stop();
-         if(engine!=null)engine.Stop();
+         closed=true;ShutdownJobs();EndTargets();saveTimer.Stop();
          if(hud!=null)hud.Close();
-         if(!testing && hwnd!=IntPtr.Zero)for(int i=1;i<=3;i++)UnregisterHotKey(hwnd,i);
+         if(!testing && hwnd!=IntPtr.Zero)for(int i=1;i<=hotcodes.Length;i++)UnregisterHotKey(hwnd,i);
          Save();
        };
        SelectPlan(library.Selected);
@@ -135,8 +129,9 @@ namespace PointRunner {
        h6=RegisterHotKey(hwnd,1,0x4000,(uint)hotcodes[0]);
        h8=RegisterHotKey(hwnd,2,0x4000,(uint)hotcodes[1]);
        h9=RegisterHotKey(hwnd,3,0x4000,(uint)hotcodes[2]);
-       if(!h6||!h8||!h9){
-          hotProblem="热键已被占用："+(!h6?" F6":"")+(!h8?" F8":"")+(!h9?" F9":"")+"。请关闭冲突软件后重新打开。";
+       h7=RegisterHotKey(hwnd,4,0x4000,(uint)hotcodes[3]);
+       if(!h6||!h7||!h8||!h9){
+          hotProblem="热键已被占用："+(!h6?" F6":"")+(!h7?" F7":"")+(!h8?" F8":"")+(!h9?" F9":"")+"。请关闭冲突软件后重新打开。";
           Note(hotProblem,true); Btn("Capture").IsEnabled=h6&&h9;
           Btn("Retake").IsEnabled=h6&&h9&&rows.SelectedItems.Count==1;
        }
@@ -145,7 +140,7 @@ namespace PointRunner {
        if(closed)return IntPtr.Zero;
        if(m==0x312){
           handled=true;
-          if(!modal)OnKey(a.ToInt32());
+          if(!modal||a.ToInt32()==3)OnKey(a.ToInt32());
        } else if(m==0x8000+624) {
           handled=true;
           if(!closed && !modal)ShowEditor();
@@ -153,7 +148,8 @@ namespace PointRunner {
        return IntPtr.Zero;
     }
     internal void OnKey(int key){
-       if(key==3){Stop();return;}
+       if(key==3){StopAll();return;}
+       if(key==4){ExitCapture();return;}
        if(picking){if(key==1)PickNow();return;}
        if(key==2 && !recording)Toggle();
        if(key==1 && !active)AddPoint(false);
@@ -178,7 +174,7 @@ namespace PointRunner {
        Txt("ProfileTitle").Text=library.Items[i].Title;
        quiet=true;Box("Rounds").Text=P.Rounds.ToString();forever.IsChecked=P.Forever;Box("Rounds").IsEnabled=!P.Forever;
        Box("Rounds").BorderBrush=Good;badRounds=false;quiet=false;
-       Refresh(0,0);
+       Refresh(0,0);SetState();ShowPlanStatus();
     }
     internal void Refresh(int first,int last){
        quiet=true;
@@ -280,7 +276,7 @@ namespace PointRunner {
     }
     void ChangeRows(int a,int b,string info){Refresh(a,b);Mark();Note(info);}
     internal void AddPoint(bool manual){
-       if(!Ready())return;
+       if(active||!Ready())return;
        G.Point pos;
        if(P.Background){
           if(!CanRecord())return;
@@ -307,7 +303,7 @@ namespace PointRunner {
        if(recording){
           recorded++;
           if(recapture>=0){EndCapture();Note(msg+"   已更新");}
-          else Overlay("已记录 "+recorded+" 个点   ·   "+msg+"      F6 继续    F9 返回");
+          else Overlay("已记录 "+recorded+" 个点   ·   "+msg+"      F6 继续    F7 返回    F9 全停");
        }
        if(manual){Box("CoordX").Focus();Box("CoordX").SelectAll();}
     }
@@ -361,8 +357,10 @@ namespace PointRunner {
        var items=new List<KeyValuePair<string,Action>>();
        for(int i=0;i<library.Items.Count;i++){
           int j=i;
-          items.Add(new KeyValuePair<string,Action>((i==library.Selected?"✓   ":"     ")+library.Items[i].Title.Replace("_","__"),
-             ()=>{Save();SelectPlan(j);Mark();Note("已切换至 "+library.Items[j].Title);}));
+          var job=FindJob(library.Items[i].Data);
+          string suffix=job==null?"":"    #"+job.Id+"  "+job.State;
+          items.Add(new KeyValuePair<string,Action>((i==library.Selected?"✓   ":"     ")+library.Items[i].Title.Replace("_","__")+suffix,
+             ()=>SwitchPlan(j)));
        }
        Menu(Btn("Choose"),items);
     }
@@ -385,8 +383,9 @@ namespace PointRunner {
        SelectPlan(library.Items.Count-1);Mark();Save();Note("已创建 "+v);
     }
     void DeletePlan(){
+       if(active)return;
        if(!Confirm("确定删除「"+library.Items[library.Selected].Title+"」和其中的全部步骤？"))return;
-       sessions.Remove(P);library.Items.RemoveAt(library.Selected);
+       outcomes.Remove(P);sessions.Remove(P);library.Items.RemoveAt(library.Selected);
        if(library.Items.Count==0)library.Items.Add(new NamedPlan{Title="默认方案",Data=new Plan{Background=true}});
        SelectPlan(Math.Min(library.Selected,library.Items.Count-1));Mark();Save();Note("已删除方案。");
     }
@@ -450,10 +449,17 @@ namespace PointRunner {
     }
     void Capture(bool replace){
        if(!Ready()||active||recording||!h6||!h9)return;
+       if(!h7&&jobs.Count>0){Note("F7 被占用，请先释放热键再取点。",true);return;}
        if(P.Background&&TargetStatus(SelectedTarget)!=null){captureAfterBind=true;retakeAfterBind=replace;StartPicker();return;}
        recording=true;recorded=0;recapture=replace?rows.SelectedIndex:-1;
        w.WindowState=WindowState.Minimized;
-       Overlay(replace?"重取第 "+(recapture+1)+" 步   ·   移动鼠标后按 F6    F9 取消":"连续取点   ·   F6 记录当前位置    F9 返回");
+       Overlay(replace?"重取第 "+(recapture+1)+" 步   ·   移动鼠标后按 F6    F7 取消    F9 全停":"连续取点   ·   F6 记录当前位置    F7 返回    F9 全停");
+    }
+    void ExitCapture(){
+       if(recording){EndCapture();return;}
+       if(!picking)return;
+       CancelPick();
+       if(active)Block(Current,"已取消重新绑定，请检查目标窗口。");
     }
     void EndCapture(){
        if(!recording)return;
@@ -489,94 +495,6 @@ namespace PointRunner {
        if(!testingMode)w.Activate();
     }
 
-    void SetState(){
-       E<Border>("TargetBar").IsEnabled=!active;
-       E<Grid>("EditZone").IsEnabled=!active; E<StackPanel>("ProfileBar").IsEnabled=!active;E<StackPanel>("Options").IsEnabled=!active;
-       Btn("Stop").IsEnabled=active;Btn("Help").IsEnabled=!active;
-       Btn("Go").Content=active?(paused?"继续    F8":"暂停    F8"):"▶  开始    F8";
-       Btn("Go").IsEnabled=!canceling;
-    }
-    internal void Toggle(){
-       if(recording||picking||canceling||closed)return;
-       if(!active){StartRun(false);return;}
-       if(!paused){Pause();return;}
-       if(runtime.Background){
-          string why=TargetStatus(currentTarget);
-          if(why!=null){Block(why);return;}
-       }
-       CloseIssue();paused=false;pauseCause=null;SetState();
-       w.WindowState=WindowState.Minimized;
-       progress="准备继续";
-       starter.Start();
-       if(runtime.Background)PaintFeedback();
-       else Overlay("准备继续    ·    F8 暂停    F9 停止");
-    }
-    void Pause(string cause="手动暂停"){
-       if(!active||canceling)return;
-       starter.Stop();
-       if(engine!=null)engine.Pause();
-       paused=true;pauseCause=cause;SetState();
-       string s="已暂停   ·   "+progress+"      F8 继续    F9 停止";
-       Note(s);if(runtime.Background)PaintFeedback();else Overlay(s);
-    }
-    void BeginRun(){
-       starter.Stop();
-       if(closed||!active||paused||canceling)return;
-       if(!runtime.Background && w.WindowState!=WindowState.Minimized){Pause();return;}
-       if(runtime.Background){
-          string why=TargetStatus(currentTarget);
-          if(why!=null){Block(why);return;}
-       }
-       if(!starting){
-          if(engine!=null)engine.Resume();
-          if(!runtime.Background)Overlay("正在运行    ·    F8 暂停    F9 停止");
-          return;
-       }
-       starting=false;int run=epoch;
-       engine=new Engine((round,i,pass,action)=>{
-          if(closed)return;
-          w.Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>{
-             if(closed||run!=epoch||paused||!active||canceling)return;
-             ClickStep step=runtime.Steps[i];
-             progress="第 "+round+(runtime.Forever?"":"/"+runtime.Rounds)+" 轮    第 "+(i+1)+"/"+runtime.Steps.Count+" 步"+
-                (step.Group==0?"":"    组内 "+pass+"/"+step.Repeat)+(step.Count>1?"    动作 "+action+"/"+step.Count:"");
-             Note(progress);if(!runtime.Background)Overlay(progress+"      F8 暂停    F9 停止");
-          }));
-       },result=>{
-          if(closed)return;
-          w.Dispatcher.BeginInvoke(new Action(()=>{if(!closed&&run==epoch)Finish(result);}));
-       },runtime.Background?new Action<ClickStep>(DispatchBackground):fake);
-       if(runtime.Background)engine.Blocked=why=>{
-          if(!closed)w.Dispatcher.BeginInvoke(new Action(()=>{
-             if(run==epoch&&!closed&&active&&!canceling)Block(why);
-          }));
-       };
-       try{engine.Start(runtime);}catch(Exception ex){Finish(ex.Message);}
-    }
-    internal void Stop(){
-       if(picking)CancelPick();
-       CloseIssue();
-       if(recording){EndCapture();return;}
-       if(!active)return;
-       starter.Stop();canceling=true;
-       if(starting||engine==null){Finish("已停止");return;}
-       engine.Stop(); SetState();
-    }
-    void Finish(string result){
-       if(closed||!active)return;
-       if(canceling&&result==null)result="已停止";
-       var ending=engine==null?new RunSnapshot():engine.Snapshot;
-       bool wasTrial=trial;
-       epoch++;active=paused=starting=canceling=false;engine=null;
-       bool bg=runtime.Background;
-       string text=result??(trial?"已发送一次动作，请查看目标窗口是否响应。":"执行完成，共 "+runtime.Rounds+" 轮。");
-       currentTarget=null;runtime=null;trial=false;
-       if(picking)CancelPick();CloseIssue();
-       if(bg)text+="   "+SentTotal(ending)+"   ·   "+When(ending);
-       SetState();UpdateTarget();Note(text,result!=null&&result!="已停止");
-       if(bg)EndFeedback(ending,result,wasTrial);
-       else ShowEditor();
-    }
     [STAThread]
     public static void Main(){
        bool created;
@@ -588,15 +506,14 @@ namespace PointRunner {
              main=new MainApp(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"plans.xml"));
              app.MainWindow=main.w;
              app.DispatcherUnhandledException+=(o,e)=>{
-                if(main.engine!=null)main.engine.Stop();
-                main.starter.Stop();
+                main.ShutdownJobs();
                 if(main.hud!=null)main.hud.Hide();
                 MessageBox.Show("运行异常，已停止点击。\n"+e.Exception.GetBaseException().Message,Caption);
                 e.Handled=true;app.Shutdown(1);
              };
              app.Run(main.w);
           }catch(Exception ex){
-             if(main!=null&&main.engine!=null)main.engine.Stop();
+             if(main!=null)main.ShutdownJobs();
              MessageBox.Show(ex.GetBaseException().Message,Caption,MessageBoxButton.OK,MessageBoxImage.Error);
           }
        }

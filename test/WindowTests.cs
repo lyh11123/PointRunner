@@ -100,6 +100,7 @@ static class WindowTests
                         messages.Append(SendMessage(box,0xF0,IntPtr.Zero,IntPtr.Zero).ToInt32());
                         break;
                     case "handle": messages.Append(form.Handle.ToInt64()); break;
+                    case "coverHandle": messages.Append(cover.Handle.ToInt64()); break;
                     case "removeCover": ShowWindow(cover.Handle, 0); break;
                     case "cover": ShowWindow(cover.Handle, 4); break;
                     case "move": form.Left += 12; break;

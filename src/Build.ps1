@@ -33,7 +33,7 @@ if ($Target -in 'App', 'Smoke', 'BoundSmoke') {
         "/r:$framework\WPF\PresentationCore.dll", "/r:$framework\WPF\PresentationFramework.dll"
         '/resource:src\Window.xaml,Main.xaml'
     )
-    $sources += 'src\Main.cs', 'src\BindingUI.cs', 'src\RunFeedback.cs'
+    $sources += 'src\Main.cs', 'src\BindingUI.cs', 'src\RunFeedback.cs', 'src\Tasks.cs'
 }
 
 if ($Target -eq 'App') {
