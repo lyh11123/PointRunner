@@ -14,7 +14,8 @@ $version = (Get-Item -LiteralPath $exe).VersionInfo.ProductVersion
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid release version' }
 $name = "PointRunner-v$version-windows.zip"
 $dest = Join-Path $bin $name
-$sourceRoot = "https://github.com/lyh11123/PointRunner/blob/v$version/"
+# Keep the linked docs and Android files on the same source snapshot.
+$sourceRoot = 'https://github.com/lyh11123/PointRunner/blob/bundle-v1.0.0/'
 $utf8 = [Text.UTF8Encoding]::new($false)
 # Explicit list. Never recurse over an installation or the test/ output folder.
 # 明确列出发布文件，避免将本地方案或测试文件放入压缩包。
@@ -30,11 +31,9 @@ try {
             $body = [IO.File]::ReadAllText($path)
             $body = [regex]::Replace($body, '\]\(((?:src|test|docs|scripts|android|\.github)/[^)]+)\)', ('](' + $sourceRoot + '$1)'))
             $body = $body.Replace('![','[')
-            # Android documentation first shipped under the Android preview tag.
-            $mobile = 'https://github.com/lyh11123/PointRunner/blob/android-v0.1.0/android/'
-            $body = $body.Replace(($sourceRoot + 'android/'), $mobile)
+            $mobile = $sourceRoot + 'android/'
             $body = [regex]::Replace($body, '<img alt="([^"]+)" src="android/([^"]+)"[^>]*>', ('[$1](' + $mobile + '$2)'))
-            if ($body.Contains('blob/v1.0.0/android/')) { throw 'Android references require a mobile tag' }
+            if ($body.Contains('<img ')) { throw 'An image reference was not converted to a link.' }
             $stream = $zip.CreateEntry($entry).Open()
             try { $bytes = $utf8.GetBytes($body); $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
         } else {
@@ -52,6 +51,7 @@ try {
     }
 } finally { $check.Dispose() }
 try { [IO.File]::WriteAllBytes($dest, $buffer.ToArray()) } finally { $buffer.Dispose() }
+& (Join-Path $PSScriptRoot 'Test-Package.ps1') -ZipPath $dest
 $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $dest).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText((Join-Path $bin 'SHA256SUMS.txt'), "$hash  $name" + [char]10, $utf8)
 Write-Host "$dest  $hash"

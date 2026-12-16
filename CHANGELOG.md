@@ -1,5 +1,12 @@
 # 更新记录 · Changelog
 
+## 完整项目包 / Complete bundle · 2026-12-16
+
+[下载 ZIP / Download ZIP](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/PointRunner-bundle-v1.0.0.zip) · [SHA-256](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/SHA256SUMS.txt) · [使用指南 / Guide](docs/BUNDLE.md)
+
+- 合并 Windows v1.0.0、Android 0.1.0 预览版、独立 A/B 测试页和源码。两端应用版本与签名状态不变。新增离线模拟器启动脚本与双语反馈模板，扩展打包、界面和 APK 自动校验。
+- Combines Windows v1.0.0, Android preview 0.1.0, a separate A/B fixture and source. App versions and signing status are unchanged. Adds an offline VM launcher, bilingual feedback templates and automated checks for ZIP contents, UI behavior and APK builds.
+
 ## Android 0.1.0 · 2026-12-16 · 预览版 / Pre-release
 
 **简体中文**

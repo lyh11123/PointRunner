@@ -8,6 +8,19 @@ plans.xml*
 .env.*
 *.key
 *.pfx
+*.p12
+*.dpapi
+*.pem
+*.jks
+*.keystore
+*.idsig
+*.apk
+*.aab
+*.iso
+*.img
+*.qcow2
+__pycache__/
+*.pyc
 
 # Build, test and packaging outputs / 构建、测试及发布产物
 [Bb]in/

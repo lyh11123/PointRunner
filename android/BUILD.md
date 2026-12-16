@@ -17,6 +17,16 @@ Use `-Offline` to prepare tools from a populated cache. Keep the ZIP and JAR fil
 
 ## 2. 本地测试 / Local tests
 
+从 `android` 目录运行下列命令，可复现 GitHub Actions 的 Android 检查。脚本校验工具，运行单元测试和 Robolectric 测试，再用两个独立的临时密钥分别构建并校验应用和测试页。结束时删除临时密钥和 APK。工具和 Maven 依赖都已缓存时可加 `-Offline`。
+
+Run this command from `android` to repeat the Android checks from GitHub Actions. It verifies the tools, runs the core and Robolectric tests, then builds and verifies the app and fixture using separate temporary keys. It deletes the keys and APKs on exit. Add `-Offline` once both the tools and Maven dependencies are cached.
+
+```powershell
+.\Verify.ps1 -Tools $tools
+```
+
+也可单独运行测试。 / To run the tests separately, use the commands below.
+
 ```powershell
 .\Test.ps1 -Jdk (Join-Path $tools 'jdk')
 .\test\robo\Run.ps1 -Kit $tools

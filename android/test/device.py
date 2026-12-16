@@ -1,5 +1,5 @@
 """PointRunner device regression for a disposable, isolated Android-x86 9 VM only.
-See README.md for the required layout and initial state. No installation or permission changes.
+See TESTING.md for the required layout and initial state. No installation or permission changes.
 """
 from pathlib import Path
 import re

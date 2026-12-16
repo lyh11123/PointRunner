@@ -37,6 +37,12 @@ The Android app uses framework APIs. The [vector icon](android/app/src/main/res/
 | 界面测试 / UI tests | [Apache Maven](https://maven.apache.org/) · [Robolectric](https://github.com/robolectric/robolectric) · [JUnit 4](https://github.com/junit-team/junit4) · [依赖声明 / Test dependencies](android/test/robo/pom.xml) |
 | 本地虚拟机 / Local VM | [QEMU](https://www.qemu.org/) · [Windows builds](https://qemu.weilnetz.de/w64/) · [Android-x86](https://www.android-x86.org/releases/releasenote-9-0-r2.html) · [adb-shell](https://github.com/JeffLIrion/adb_shell) · [7-Zip](https://www.7-zip.org/) |
 
+## 完整项目包 / Complete bundle
+
+[演示启动脚本](android/demo/Start-Demo.ps1)通过命令行调用用户自备的 [QEMU](https://www.qemu.org/docs/master/system/invocation.html)、[Android-x86 9.0-r2](https://www.android-x86.org/releases/releasenote-9-0-r2.html) 和 Windows tar。完整包不含这些工具或镜像。[A/B 测试页](android/test/target/java/io/github/lyh11123/testtarget/TargetActivity.java)由本项目提供，使用独立的测试签名。
+
+The [demo launcher](android/demo/Start-Demo.ps1) calls the user's QEMU, Android-x86 9.0-r2 image and Windows tar. These external components are excluded from the bundle. The [A/B test app](android/test/target/java/io/github/lyh11123/testtarget/TargetActivity.java) comes from this project and uses a separate test signature.
+
 ## 后续贡献 / Future contributions
 
 引入外部代码或素材时，请在提交中记录上游作者、项目、固定版本或提交、文件链接、许可证、对应本地路径以及修改范围。按原许可随附所需声明与许可全文，来源或授权不清时请勿提交。

@@ -14,6 +14,10 @@ Windows 10 / 11（64 位）· .NET Framework 4.8 或更高的 4.x 版本 · 简�
 
 Android 8.0 起 · 简体中文和英语 · 需要手动开启无障碍服务。**只在前台点按，会占用手机触摸输入。**
 
+**[下载完整项目包](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/PointRunner-bundle-v1.0.0.zip)** · [校验值](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/SHA256SUMS.txt) · [目录与复核步骤](docs/BUNDLE.md) · [模拟器演示](android/demo/README.md)
+
+一次下载 Windows 程序、Android 预览版、A/B 测试页和两端源码。解压后可直接运行 `Windows\PointRunner.exe`。模拟器和系统镜像需另备。
+
 ![在独立测试窗口中设置点击次数、间隔与完成后等待](docs/img/bound.png)
 
 ## 在 Windows 上试跑一轮

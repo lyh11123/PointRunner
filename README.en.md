@@ -14,6 +14,10 @@ Windows 10 / 11 (64-bit) · .NET Framework 4.8 or a later 4.x release · Simplif
 
 Android 8.0+ · English and Simplified Chinese · Requires manual accessibility activation. **Foreground gestures may interrupt manual touches.**
 
+**[Download the complete project](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/PointRunner-bundle-v1.0.0.zip)** · [SHA-256](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/SHA256SUMS.txt) · [Contents and verification](docs/BUNDLE.md) · [VM demo](android/demo/README.md)
+
+The ZIP includes Windows, the Android preview, an A/B test app and both source trees. Extract it and run `Windows\PointRunner.exe`. The optional VM demo requires a separate emulator and system image.
+
 ![A standalone test window bound to a plan with independent click and delay settings](docs/img/bound.png)
 
 ## Try one round on Windows

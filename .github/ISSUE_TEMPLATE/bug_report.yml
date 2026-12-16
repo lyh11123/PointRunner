@@ -1,0 +1,41 @@
+name: 问题反馈 · Bug report
+description: 用测试按钮复现问题 · Reproduce a problem with test buttons
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容公开可见。请用虚构点位和 A/B 按钮重现，删除个人路径、窗口标题和账户信息。请勿附上真实方案、聊天截图、签名密钥或敏感漏洞细节。
+
+        This report is public. Use dummy positions and A/B buttons. Redact paths, window titles and account details. Keep plans, private screenshots, signing keys and sensitive vulnerability details out of the report.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台和模式 · Platform and mode
+      options:
+        - Windows 后台 · Background
+        - Windows 前台 · Foreground
+        - Android 前台 · Foreground
+        - 构建、文档或其他 · Build, docs or other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 软件版本、系统版本与显示缩放 · App version, OS and display scale
+      placeholder: v1.0.0 / Windows 11 / 125%
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 最少复现步骤 · Steps to reproduce
+      description: 说明点位顺序、间隔、轮数、窗口状态或屏幕方向。 Include order, timing, rounds, window state or screen orientation.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 预期和实际结果 · Expected and actual results
+      description: 请分别记录浮窗计数和测试页收到的点击。 Include both the counter and the taps received by the test page.
+    validations:
+      required: true

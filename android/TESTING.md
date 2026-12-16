@@ -28,7 +28,7 @@ No personal phone or messaging account was involved. Physical devices, vendor-sp
 
 1. 按[构建指南](BUILD.md)分别构建应用和测试页。只在可丢弃的独立虚拟机内安装。 / Follow the [build guide](BUILD.md) for the app and fixture. Install both only in a disposable VM.
 2. 本次使用 QEMU 标准 PC、2 个虚拟 CPU、3072 MB 内存、硬件加速、Android-x86 9.0-r2 Live CD 和隔离的用户网络。仅将调试连接映射到回环地址 `127.0.0.1:15555`。不要转发到实体设备。 / Use a QEMU Standard PC with 2 vCPUs, 3072 MB RAM, hardware acceleration, the Android-x86 9.0-r2 live ISO and restricted user networking. Forward only the isolated guest debug port to loopback at `127.0.0.1:15555`. Never point this test at a personal device.
-3. 设置屏幕 540 × 960、160 dpi、系统默认字体大小。手动启用 PointRunner 无障碍服务，显示悬浮条后打开测试应用，确认右上角悬浮条在默认位置、没有点位、默认 1 轮。 / Set 540 × 960 at 160 dpi with default font scaling. Enable the service manually. Show the toolbar, open the fixture and verify that the default top-right position, zero points and one round are shown.
+3. 选择简体中文，设置竖屏 540 × 960、160 dpi、系统默认字体大小。手动启用 PointRunner 无障碍服务，显示悬浮条后打开测试应用，确认右上角悬浮条在默认位置、没有点位、默认 1 轮。 / Select Simplified Chinese and use portrait 540 × 960 at 160 dpi with default font scaling. Enable the service manually. Show the toolbar, open the fixture and verify that the default top-right position, zero points and one round are shown.
 4. 在独立的 Python 环境中安装 [adb-shell 0.4.4](https://pypi.org/project/adb-shell/0.4.4/)，进入本目录执行命令。脚本使用固定坐标，只应在上述配置中运行。测试图片保存在本地 `build/evidence/`。 / Install [adb-shell 0.4.4](https://pypi.org/project/adb-shell/0.4.4/) in an isolated Python environment. From this directory run the command below. The script uses fixed coordinates for this layout. Evidence stays under `build/evidence/`.
 
 ```console

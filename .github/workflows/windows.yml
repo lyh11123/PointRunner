@@ -1,4 +1,4 @@
-name: Windows 构建与测试 · Build and test
+name: Windows 与 Android · Build and test
 
 on:
   push:
@@ -17,12 +17,19 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: 编译 · Build
+      - name: 编译、模拟测试与打包校验 · Build, test and verify the ZIP
         shell: powershell
-        run: .\src\Build.ps1
-      - name: 模拟测试 · Test without live input
-        shell: powershell
-        run: .\scripts\Test.ps1
-      - name: Android 调度与窗口控制 · Android core tests
-        shell: powershell
-        run: .\android\Test.ps1 -Jdk $env:JAVA_HOME_17_X64
+        run: .\scripts\Package.ps1
+
+  android:
+    name: Android 测试与 APK 校验 · Android tests and APK verification
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出源码 · Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 单元测试、界面测试和临时签名构建 · Core, Robolectric and temporary signing
+        shell: pwsh
+        run: .\android\Verify.ps1 -Tools (Join-Path $env:RUNNER_TEMP 'PointRunner-tools')
