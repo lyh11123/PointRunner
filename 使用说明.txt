@@ -1,11 +1,12 @@
-﻿PointRunner · 多点连点器 1.1.0  |  本地测试版 · Local test build
+﻿PointRunner · 多点连点器 v1.1.0  |  正式版 · Stable release
 Windows  |  MIT  |  https://github.com/lyh11123/PointRunner
 
 中文使用说明
 English guide and Chinese button labels follow the Chinese instructions.
 
-本说明适用于尚未发布的 Windows 1.1.0。公开下载和完整项目包仍为 v1.0.0。
-请将测试版放在独立的可写目录，并先退出稳定版，避免热键冲突。
+请将 Windows v1.1.0 解压到独立的可写目录。升级前先退出旧版并备份
+plans.xml。首次打开新版前，将它复制到新版 PointRunner.exe 旁。
+从 v1.0.0 升级时请注意，现在用 F7 结束取点，F9 会停止所有任务。
 
 F6  绑定窗口或记录点位
 F7  结束取点并保留已录步骤，或取消选窗、重新绑定，不影响其他任务
@@ -102,6 +103,10 @@ F9  紧急停止全部任务，选窗、取点、准备启动或等待时也有�
 
 六、常见问题
 
+• 任务异常退出。浮窗提示任务编号。展开方案列表，选择标有「异常中止」的
+  方案，在编辑器底部查看原因。
+• 启动时提示只读。方案文件或备份被独占或暂时无法读取，程序会保护原文件。
+  解除占用或恢复读取权限后重新打开连点器。
 • 热键被占用或按钮不可用。关闭占用热键的软件，重启连点器。先关闭菜单
   和对话框，再使用热键。试点需要绑定有效窗口，并且只选中一步。
 • 自动暂停。还原被最小化或隐藏的目标，关闭阻挡操作的对话框，恢复原页面、
@@ -116,9 +121,10 @@ F9  紧急停止全部任务，选窗、取点、准备启动或等待时也有�
 
 English guide
 
-This guide covers the unreleased Windows 1.1.0 test build. The public ZIP
-and the complete bundle still contain v1.0.0. Use a separate writable folder
-for testing and close the stable app first to avoid shortcut conflicts.
+Extract Windows v1.1.0 to a separate writable folder. Before upgrading,
+exit the old version and back up plans.xml. Copy it next to the new
+PointRunner.exe before the first launch. If you used v1.0.0, note that
+F7 now finishes recording and F9 stops every task.
 
 F6  Bind a window or record a point
 F7  Finish recording and keep the steps, or cancel selection or rebinding
@@ -246,6 +252,12 @@ fails, press F7 to cancel and record the points in a new plan.
 
 6. Troubleshooting
 
+• Task failure. The overlay shows the affected task number. Choose the
+  plan marked 异常中止 (Failed) in the plan dropdown to see the reason at the
+  bottom of the editor.
+• Read-only warning at startup. The plan file or its backup may be locked
+  or temporarily unreadable. Release the lock or restore read access and
+  reopen PointRunner.
 • Hotkey conflict or unavailable button. Close the conflicting app and
   restart PointRunner. Dismiss menus and dialogs before using hotkeys.
   Testing requires a valid binding and exactly one selected step.

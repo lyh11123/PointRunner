@@ -1,22 +1,32 @@
 # 更新记录 · Changelog
 
-## Windows 1.1.0 · 本地测试，尚未发布 / Local testing, unreleased
+## Windows v1.1.0 · 2026-12-16 · 正式版 / Stable release
+
+[下载 Windows ZIP / Download Windows ZIP](https://github.com/lyh11123/PointRunner/releases/download/v1.1.0/PointRunner-v1.1.0-windows.zip) · [SHA-256](https://github.com/lyh11123/PointRunner/releases/download/v1.1.0/SHA256SUMS.txt) · [使用说明 / User guide](使用说明.txt)
 
 **简体中文**
 
-公开下载和完整项目包中的 Windows 版仍为 v1.0.0。
+从 v1.0.0 升级时请先退出旧版并备份 `plans.xml`，将它复制到新目录后再启动。每个后台方案需要重新绑定窗口。
 
 - 多套后台方案可同时运行，也可以绑定同一窗口。各自计时，切回编辑器不再暂停后台任务。前台方案仍独占运行，切回编辑器时暂停。
 - 在「任务」或方案下拉列表中选择任务，用 F8 开始、暂停或继续，点「停止当前」单独停止。右上角浮窗按编号汇总进度。运行中和暂停中的方案只读，单个任务报错不影响其他任务。
-- F7 结束取点或取消选窗。F9 随时停止全部任务，包括取点期间。程序向同一窗口依次发送完整的左键、右键或双击动作。等待期间其他任务仍可点击，请避免并行操作菜单。
+- F7 结束取点或取消选窗。F7 被占用时自动改用 Shift+F7。两者均被占用时可从任务栏返回。F9 随时停止全部任务，包括取点期间。
+- 程序向同一窗口依次发送完整的左键、右键或双击动作。等待期间其他任务仍可点击，请避免并行操作菜单。
+- 当前步骤中有无效数值时，编辑器保留标红的输入并提示修正，避免切换步骤后误用旧坐标。
+- 后台任务异常退出时，浮窗显示任务编号。选择方案列表中标有「异常中止」的方案即可查看原因。
+- 启动时若方案文件或备份被独占或暂时无法读取，程序会提示只读，防止覆盖原文件。解除占用或恢复读取权限后请重新启动。
 
 **English**
 
-The public Windows ZIP and complete bundle still contain v1.0.0.
+To upgrade from v1.0.0, exit the old version, back up `plans.xml` and copy it into the new folder before the first launch. Bind each background plan to its target again.
 
 - Background plans can run together, even in one window. Each keeps its own timing and continues when you reopen the editor. Foreground plans still run alone and pause on restore.
 - Select a plan from 任务 (Tasks) or the plan list. F8 starts, pauses or resumes it. 停止当前 (Stop current) stops just that plan. The upper-right overlay summarizes tasks by number. Running and paused plans are read-only. An error affects only the task that encountered it.
-- F7 finishes recording or cancels window selection. F9 stops all tasks, even while recording. PointRunner sends one complete left click, right click or double-click at a time per window. Avoid menus because another plan can click during a wait.
+- F7 finishes recording or cancels window selection. If F7 is in use, PointRunner switches to Shift+F7. If both are in use, restore the editor from the taskbar. F9 stops all tasks, even while recording.
+- PointRunner sends one complete left click, right click or double-click at a time per window. Avoid menus because another plan can click during a wait.
+- The editor keeps invalid values highlighted and asks you to fix them before switching steps, preventing accidental use of stale coordinates.
+- If a background task fails, the overlay shows its number. Select the plan marked 异常中止 (Failed) in the dropdown to see the reason.
+- If the plan file or its backup is locked or temporarily unreadable at startup, PointRunner shows a read-only warning to prevent overwriting the file. Release the lock or restore read access and reopen PointRunner.
 
 ## 完整项目包 / Complete bundle · 2026-12-16
 
@@ -29,7 +39,7 @@ The public Windows ZIP and complete bundle still contain v1.0.0.
 
 **简体中文**
 
-下载 `PointRunner-android-v0.1.0.apk`，用 `SHA256SUMS.txt` 核对后安装。最低 Android 8.0，支持简体中文和英语。Windows 正式版仍为 [v1.0.0](https://github.com/lyh11123/PointRunner/releases/tag/v1.0.0)。
+下载 `PointRunner-android-v0.1.0.apk`，用 `SHA256SUMS.txt` 核对后安装。最低 Android 8.0，支持简体中文和英语。当时的 Windows 正式版为 [v1.0.0](https://github.com/lyh11123/PointRunner/releases/tag/v1.0.0)。
 
 - 手动开启无障碍服务后，通过悬浮条取点，依次点按。支持每点等待、固定轮数、持续执行、暂停、继续和停止。
 - 仅限前台使用。手势可能中断手动触摸。检测到切换应用后清空任务。不要用于支付、发送、删除或授权。没有联网权限，不读取屏幕文字。
@@ -37,7 +47,7 @@ The public Windows ZIP and complete bundle still contain v1.0.0.
 
 **English**
 
-Download `PointRunner-android-v0.1.0.apk` and check it against `SHA256SUMS.txt` before installation. Requires Android 8.0+. English and Simplified Chinese. The stable Windows release remains [v1.0.0](https://github.com/lyh11123/PointRunner/releases/tag/v1.0.0).
+Download `PointRunner-android-v0.1.0.apk` and check it against `SHA256SUMS.txt` before installation. Requires Android 8.0+. English and Simplified Chinese. The stable Windows release at the time was [v1.0.0](https://github.com/lyh11123/PointRunner/releases/tag/v1.0.0).
 
 - Manually enable the accessibility service. Use the overlay to pick positions, set per-point waits and rounds, repeat continuously, pause, resume or stop.
 - Foreground only. Gestures can interrupt touches. Detected app switches clear the plan. Avoid payments, sending messages, deletion and permissions. No Internet permission or screen text access.

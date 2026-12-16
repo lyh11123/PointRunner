@@ -1,14 +1,14 @@
 # PointRunner · 路线图 / Roadmap
 
-**Windows v1.0.0 正式版**和 **[Android 0.1.0 预览版](../android/README.md)** 分别发布。Linux 仍在调研。以下计划暂无发布日期。
+**Windows v1.1.0 正式版**和 **[Android 0.1.0 预览版](../android/README.md)** 分别发布。Linux 仍在调研。以下计划暂无发布日期。
 
-**Windows v1.0.0 stable** and **[Android 0.1.0 preview](../android/README.md#english)** ship separately. Linux remains under investigation. Upcoming features have no scheduled dates.
+**Windows v1.1.0 stable** and **[Android 0.1.0 preview](../android/README.md#english)** ship separately. Linux remains under investigation. Upcoming features have no scheduled dates.
 
 ## 1 · Windows 运行控制 / Windows playback controls
 
-**1.1.0 仅供本地测试。** [从 PR 构建](BUILD.md)后，可同时运行多套后台方案。它们可以绑定同一窗口，分别计时。每次向同一窗口发送完整的左键、右键或双击动作。等待期间其他方案仍能点击，请避开菜单。前台模式仍独占运行。
+**v1.1.0 已支持多任务。** 后台方案可共用一个窗口，分别计时。同一窗口每次接收一个完整的左键、右键或双击动作。等待期间其他方案可以点击。前台方案独占运行。详见[复核步骤](BUILD.md)。
 
-**1.1.0 is for local testing only.** [Build from the pull request](BUILD.md#english) to run several background plans with independent timers. Plans can share a window. Only one complete left click, right click or double-click is sent at a time to each window. Other plans may click during a wait, so avoid menus. Foreground plans still run alone.
+**v1.1.0 supports parallel tasks.** Background plans can share a window and use independent timers. Each window receives one complete left click, right click or double-click at a time. Another plan may click during a wait. Foreground plans run alone. See the [verification steps](BUILD.md#english).
 
 下一步计划支持自定义热键并扩大多显示器测试范围。
 
@@ -18,8 +18,8 @@ The next steps are configurable shortcuts and broader multi-monitor testing.
 
 - 切回编辑器时，后台任务应照常启动或继续，前台任务应暂停。用「任务」切换方案，验证 F8 和「停止当前」只控制所选任务，单个任务报错不打断其他任务。<br>
   Reopening the editor should allow background tasks to start or continue and pause foreground playback. Switch plans in 任务 (Tasks). Check that F8 and 停止当前 (Stop current) affect only the selection and that one task's error leaves other tasks running.
-- 取点时用 F6 记录，F7 返回，其他方案继续运行。选窗或取点时，F9 仍应停止全部任务。<br>
-  Use F6 to record points and F7 to return while other plans keep running. F9 must stop every task even during window selection or recording.
+- 取点时用 F6 记录，F7 返回，其他方案继续运行。F7 被占用时改用 Shift+F7，两者均被占用时从任务栏返回。选窗或取点时，F9 仍应停止全部任务。<br>
+  Use F6 to record points and F7 to return while other plans keep running. If F7 is busy, use Shift+F7. If both are busy, restore the editor from the taskbar. F9 must stop every task even during window selection or recording.
 - 更换热键发生冲突时保留原设置。在准备启动、长时间等待或无限循环时按下停止热键，程序应停止安排后续点击。已入队的消息仍可能生效。<br>
   Keep the original bindings if a replacement conflicts. Stopping during startup, a long wait or an indefinite loop must prevent the next click from being scheduled. Messages already queued may still take effect.
 - 用不同缩放比例的双屏测试同一控件。移动窗口后应命中原控件，无法确认目标时应暂停。后台方案始终不接管系统指针。<br>

@@ -4,7 +4,7 @@
 
 在 64 位 Windows 10 或 11 上使用 Windows PowerShell 5.1 和 .NET Framework 4.8 或更高的 4.x 版本。脚本调用 `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`，使用系统自带的 WPF 和 Windows Forms。无需 Visual Studio 或 NuGet。
 
-要构建 Windows 1.1.0 本地测试版，请将本次 PR 的源码单独放在可写目录。公开的 v1.0.0 ZIP 和完整项目包都不包含这次改动。运行桌面测试或启动程序前，先退出其他 PointRunner 实例，避免争用全局热键。
+要构建 Windows 正式版，请在独立的可写目录中解压 [v1.1.0 源码](https://github.com/lyh11123/PointRunner/archive/refs/tags/v1.1.0.zip)，或从 Git 检出 `v1.1.0` 标签。启动编译出的程序前请退出其他 PointRunner 实例，避免全局热键冲突。
 
 在该源码的根目录运行以下命令。第一条生成 `bin\PointRunner.exe`，第二条编译并运行默认测试。命令中的执行策略只对本次 PowerShell 进程生效。
 
@@ -14,7 +14,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
 ```
 
 - `EngineTests` 模拟点击，检查执行顺序、等待、暂停恢复，以及按 F9 时保留未完整发送的错误。`PlanTests` 在临时目录中检查方案的编辑、保存、迁移和恢复。两组测试均可用于 Windows CI。
-- 可选的桌面测试会打开测试窗口。请保持桌面解锁并避免切换窗口。以下命令先运行默认测试，再运行 `WindowTests`、`WeixinLayersTests`、`Smoke` 和 `BoundSmoke`。
+- 可选的桌面测试会打开测试窗口。请保持桌面解锁，测试期间尽量不要移动鼠标或切换窗口。以下命令先运行默认测试，再运行 `WindowTests`、`WeixinLayersTests`、`Smoke` 和 `BoundSmoke`。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1 -Interactive
@@ -34,9 +34,9 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
 
 Use 64-bit Windows 10 or 11 with Windows PowerShell 5.1 and .NET Framework 4.8 or a later 4.x release. The scripts use `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`, WPF and Windows Forms. No Visual Studio or NuGet setup is needed.
 
-To build the local Windows 1.1.0 test version, check out the pull request in a separate writable folder. The public v1.0.0 ZIP and complete bundle do not include these changes. Close other instances of PointRunner before starting the app or running desktop tests to avoid global shortcut conflicts.
+To build the stable Windows version, extract the [v1.1.0 source](https://github.com/lyh11123/PointRunner/archive/refs/tags/v1.1.0.zip) into a separate writable folder or check out the `v1.1.0` tag. Exit other PointRunner instances before starting the app to avoid global shortcut conflicts.
 
-From the root of that checkout, run the first command to build `bin\PointRunner.exe` and the second to compile and run the default tests. The execution policy applies only to each PowerShell process.
+From the source root, run the first command to build `bin\PointRunner.exe` and the second to compile and run the default tests. The execution policy applies only to each PowerShell process.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\src\Build.ps1
@@ -44,7 +44,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
 ```
 
 - `EngineTests` simulates clicks to check ordering, delays, pause and resume, and error reporting when stopped during a partial send. `PlanTests` checks editing, persistence, migration and recovery using a temporary directory. Both suites are suitable for Windows CI.
-- For optional desktop tests, keep the desktop unlocked and avoid switching windows. The following command runs the default suites, then `WindowTests`, `WeixinLayersTests`, `Smoke` and `BoundSmoke`.
+- For optional desktop tests, keep the desktop unlocked and avoid moving the mouse or switching windows. The following command runs the default suites, then `WindowTests`, `WeixinLayersTests`, `Smoke` and `BoundSmoke`.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1 -Interactive
@@ -70,13 +70,13 @@ Run this command at the repository root to rebuild the app, run the default test
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Package.ps1
 ~~~
 
-校验公开的 Windows v1.0.0 稳定版时，把 ZIP 和同一版本的 `SHA256SUMS.txt` 放在同一个文件夹，在该目录运行以下命令。输出 `True` 表示校验值相符。
+校验 Windows v1.1.0 正式版时，把 ZIP 和同一版本的 `SHA256SUMS.txt` 放在同一个文件夹，在该目录运行以下命令。输出 `True` 表示校验值相符。
 
-To verify the public Windows v1.0.0 release, put the ZIP and its matching checksum file in one folder. Run the following there. A result of `True` means the hashes match.
+To verify the Windows v1.1.0 release, put the ZIP and its matching checksum file in one folder. Run the following there. A result of `True` means the hashes match.
 
 ~~~powershell
 $expected = ((Get-Content -LiteralPath .\SHA256SUMS.txt -TotalCount 1) -split '\s+')[0]
-(Get-FileHash -Algorithm SHA256 -LiteralPath .\PointRunner-v1.0.0-windows.zip).Hash -eq $expected
+(Get-FileHash -Algorithm SHA256 -LiteralPath .\PointRunner-v1.1.0-windows.zip).Hash -eq $expected
 ~~~
 
 发行包未签名。校验值可用于检查下载完整性。旧版编译器及 ZIP 时间戳会影响构建结果，独立构建的文件哈希可能不同。
