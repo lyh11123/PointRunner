@@ -116,7 +116,7 @@ namespace PointRunner {
          if(w.WindowState==WindowState.Minimized || closed)return;
          if(picking){CancelPick();if(active)Block("已取消重新绑定，请检查目标窗口。");return;}
          if(recording){EndCapture();return;}
-         if(active && !paused && !canceling) Pause("切回编辑器");
+         if(active && !runtime.Background && !paused && !canceling) Pause("切回编辑器");
          if(hud!=null)hud.Hide();
        };
        w.Closing+=(o,e)=>{
@@ -522,7 +522,7 @@ namespace PointRunner {
     void BeginRun(){
        starter.Stop();
        if(closed||!active||paused||canceling)return;
-       if(w.WindowState!=WindowState.Minimized){Pause();return;}
+       if(!runtime.Background && w.WindowState!=WindowState.Minimized){Pause();return;}
        if(runtime.Background){
           string why=TargetStatus(currentTarget);
           if(why!=null){Block(why);return;}

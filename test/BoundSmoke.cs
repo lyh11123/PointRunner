@@ -136,6 +136,17 @@ class BoundSmoke {
     Assert(u.P.ClientWidth==160&&u.P.Steps.Count==0&&u.w.WindowState==WindowState.Minimized,"bind does not capture");
     Key(1);Command("cover");Key(1);Spin(90);Key(3);Spin(120);
     Assert(u.P.Steps.Count==1&&u.P.Steps[0].X==40&&u.P.Steps[0].Y==35,"reject capture from cover");
+    Get<TextBox>("Delay").Text="200";
+    Get<TextBox>("Rounds").Text="100";
+    Key(2);
+    Await(()=>u.engine!=null && u.engine.Snapshot.Sent>0,"first task dispatched");
+    OpenEditor();
+    Command("events");
+    Spin(620);
+    Assert(u.engine!=null && !u.engine.IsPaused && Command("events").Contains("child:201:"),
+        "restoring the editor keeps background clicks going");
+    Key(3);Await(()=>u.engine==null,"stop after restore");
+    Command("events");OpenEditor();
     CheckCoverage("child:201:1:10,15|child:202:0:10,15|");
     Get<TextBox>("Amount").Text="4";Get<TextBox>("Rounds").Text="2";Get<TextBox>("Delay").Text="1700";
     Assert(Get<Button>("TryOne").IsEnabled,"trial enabled");
