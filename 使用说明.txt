@@ -1,21 +1,27 @@
-﻿PointRunner · 多点连点器 v1.0.0
+﻿PointRunner · 多点连点器 1.1.0  |  本地测试版 · Local test build
 Windows  |  MIT  |  https://github.com/lyh11123/PointRunner
 
 中文使用说明
 English guide and Chinese button labels follow the Chinese instructions.
 
+本说明适用于尚未发布的 Windows 1.1.0。公开下载和完整项目包仍为 v1.0.0。
+请将测试版放在独立的可写目录，并先退出稳定版，避免热键冲突。
+
 F6  绑定窗口或记录点位
-F8  开始、暂停或继续
-F9  取消选窗、结束取点或停止运行
+F7  结束取点并保留已录步骤，或取消选窗、重新绑定，不影响其他任务
+F8  开始、暂停或继续所选方案
+F9  紧急停止全部任务，选窗、取点、准备启动或等待时也有效
+
+「停止当前」只停所选方案。「全停」相当于 F9。已发出的动作无法撤回。
 
 一、第一次运行
 
-1. 将便携包解压到可写文件夹，双击 PointRunner.exe。打开目标程序，
-   找一个可以安全点击、效果看得见的位置。避开发送、付款、删除等操作。
+1. 双击 PointRunner.exe。打开目标程序，找一个可以安全点击、效果看得见的
+   位置。避开发送、付款、删除等操作。
 2. 使用空白的默认方案，或点「新建方案」。点「绑定并取点」，将鼠标移到
    目标窗口未被遮挡的内容区，避开标题栏和边框。第一次按 F6 只绑定窗口。
 3. 将鼠标停在第一个位置，再按 F6。以后每按一次 F6 就添加一步，取点时
-   不会点击。按 F9 返回编辑器，已记录的步骤会保留。
+   不会触发点击。按 F7 返回编辑器，已记录的步骤会保留。
 4. 点「预览顺序」只查看执行顺序。选中安全的一步，点「试点一次」会实际
    发送一次动作，忽略次数和循环。若选了双击，就会发送一组双击。
 5. 观察目标程序是否按预期响应。从任务栏打开连点器，先将「整套循环」
@@ -40,7 +46,7 @@ F9  取消选窗、结束取点或停止运行
 例如有四步，每步执行一次。将第 2、3 步设为局部循环 3 遍，
 每轮顺序为 1 → 2 → 3 → 2 → 3 → 2 → 3 → 4。
 「整套循环」设为 2 轮，共执行 16 次动作。可设 1–999999 轮，
-也可勾选「一直循环」，需要结束时按 F9。
+也可勾选「一直循环」，需要结束时点「停止当前」。
 
 三、后台模式与运行状态
 
@@ -48,9 +54,25 @@ F9  取消选窗、结束取点或停止运行
 程序向绑定窗口发送鼠标消息，不移动真实鼠标，也不会自动切换到前台模式。
 取点后，目标窗口可以移动或被遮挡。请保持窗口还原、内容区尺寸和布局不变。
 
-右上角状态浮窗显示轮次、步骤、已发送次数、最近发送时间和剩余等待。
-鼠标点击会穿透浮窗，落在下面的窗口上。用 F8 暂停或继续，用 F9 停止。
-切回编辑器会暂停任务。停止后才可编辑。后台任务结束后从任务栏打开编辑器。
+试跑两套后台方案
+
+1. 新建方案 A、B，各自绑定窗口，分别录一个安全的测试按钮。两个按钮
+   可以在同一窗口。各设为每轮左键点一次，整套循环 60 轮，取消「一直循环」。
+   A 的「完成后等待」设为 3000 毫秒，B 设为 1000 毫秒。
+2. 选 A 按 F8，从任务栏打开编辑器。即使还在准备启动，A 也不会暂停。
+   切换到 B，按 F8 启动。A 等待时，B 仍能点击。
+3. 右上角浮窗按编号汇总进度，鼠标点击会穿透浮窗。打开编辑器，顶部
+   「任务」显示任务数，点它可以选择任务。方案下拉列表也会显示各自状态。
+4. 选 A 按 F8 暂停，确认 B 仍在运行。要继续 A 的剩余等待，再按一次 F8。
+   要结束 A，选中它并点「停止当前」。按 F9 停止全部任务。
+
+正在运行或暂停的方案只读，停止后才能编辑。单个任务出错只影响该任务。
+如果两套方案共用一个窗口，最小化该窗口会让两套方案都暂停。
+为其他方案取点时，已有后台任务会继续执行。按 F7 只退出取点或取消选窗。
+
+向同一窗口发送动作时，程序会发完一次左键、右键或整组双击，再发送下一次
+动作。不同方案分别计时，等待期间其他方案可以点击。避免并行操作菜单或
+弹窗，例如 A 右键打开菜单后，B 的点击可能落在菜单上。
 
 「已发送」只统计发出的动作。目标程序可能忽略消息、弹出菜单或抢占焦点。
 即使标题和尺寸没变，滚动、切换标签页或聊天也可能让同一坐标指向别处。
@@ -68,20 +90,21 @@ F9  取消选窗、结束取点或停止运行
 
 五、旧版屏幕坐标方案
 
-「前台模式」使用固定屏幕坐标，会移动真实鼠标。要运行旧方案，先将目标
-放回原位，打开连点器按 F8 并确认。运行时不要切换窗口或移动鼠标。
+「前台模式」使用固定屏幕坐标，会移动真实鼠标。要运行旧方案，先停止所有
+其他任务，将目标放回原位，再打开连点器按 F8 并确认。前台方案只能
+单独运行，切回编辑器会暂停。运行时不要切换窗口或移动鼠标。
 
 要转换，先恢复取点时的窗口位置和大小，点「转为后台副本」，将鼠标移到
 目标内容区按 F6。原方案会保留。所有旧点都要落在同一窗口内容区内。
-转换后先核对点位并试点。无法转换时按 F9 退出，新建方案重新取点。
+转换后先核对点位并试点。无法转换时按 F7 退出，新建方案重新取点。
 
 六、常见问题
 
 • 热键被占用或按钮不可用。关闭占用热键的软件，重启连点器。先关闭菜单
   和对话框，再使用热键。试点需要绑定有效窗口，并且只选中一步。
 • 自动暂停。还原被最小化或隐藏的目标，关闭阻挡操作的对话框，恢复原页面、
-  标题和内容区大小。窗口已重开时点「重新绑定」，用 F6 选窗，核对后按 F8
-  继续。关闭暂停提示会停止任务。
+  标题和内容区大小。通过「任务」选中受影响的方案。窗口已重开时点
+  「重新绑定」，用 F6 选窗，核对后按 F8 继续。F7 取消重新绑定。
 • 已发送但没反应。检查坐标、页面和应用权限。部分程序不接受后台消息。
   先停止，在安全位置重新试点。若仍无效，请勿用增加次数的方式重试。
 • 「未能保存」。修正标红的数值，检查程序目录是否可写、文件是否被占用。
@@ -91,21 +114,29 @@ F9  取消选窗、结束取点或停止运行
 
 English guide
 
+This guide covers the unreleased Windows 1.1.0 test build. The public ZIP
+and the complete bundle still contain v1.0.0. Use a separate writable folder
+for testing and close the stable app first to avoid shortcut conflicts.
+
 F6  Bind a window or record a point
-F8  Start (开始), pause (暂停) or resume (继续)
-F9  Cancel window selection, finish recording or stop (停止)
+F7  Finish recording and keep the steps, or cancel selection or rebinding
+F8  Start (开始), pause (暂停) or resume (继续) the selected plan
+F9  Stop all tasks, even while picking, recording, starting or waiting
+
+停止当前 (Stop current) stops only the selected plan. 全停 (Stop all) has the
+same effect as F9. Previously sent actions cannot be recalled.
 
 1. First run
 
-1) Extract the portable package to a writable folder and open PointRunner.exe.
-   Find a harmless control with a visible effect in the target app. Avoid
-   actions such as sending messages, making payments or deleting items.
+1) Open PointRunner.exe and find a harmless control with a visible effect
+   in the target app. Avoid actions such as sending messages, making
+   payments or deleting items.
 2) Use the empty default plan or choose 新建方案 (New plan). Click 绑定并取点
    (Bind and record). Hover over an unobstructed part of the target window's
    content area, away from the title bar and borders. The first F6 binds
    the window only.
 3) Hover over the first point and press F6 again. Each F6 adds a step
-   without clicking. Press F9 to return to the editor and keep the steps.
+   without clicking. Press F7 to return to the editor and keep the steps.
 4) 预览顺序 (Preview order) shows the sequence without clicking. Select one
    safe step and click 试点一次 (Test once) to send one real action, ignoring
    counts and loops. A double-click step sends one double-click.
@@ -137,7 +168,7 @@ overlap or nest.
 For example, start with four steps of one action each. Repeat steps 2 and 3
 for three passes. Each round runs 1 → 2 → 3 → 2 → 3 → 2 → 3 → 4.
 Two full rounds send 16 actions. Choose 1–999999 rounds or select 一直循环
-(Repeat indefinitely) and press F9 when you want to stop.
+(Repeat indefinitely) and click 停止当前 when you want to stop that plan.
 
 3. Background mode and run status
 
@@ -147,10 +178,31 @@ window. It leaves the physical pointer alone and never switches automatically
 to foreground mode. After recording, the target may move or be covered.
 Keep it open and unminimized, with the same content area size and layout.
 
-The upper-right overlay shows round, step, actions sent, last send time and
-remaining wait. Clicks pass through to the window underneath. Use F8 to
-pause or resume and F9 to stop. Restoring the editor pauses the run.
-Stop before editing. After a background run, reopen it from the taskbar.
+Try two background plans
+
+1) Create plans A and B. Bind a window for each and record a harmless test
+   button in each plan. Both buttons can be in the same window. Set each plan
+   to send one left click per round for 60 rounds. Clear 一直循环. Set the
+   post-step delay to 3000 ms for A and 1000 ms for B.
+2) Select A and press F8. Reopen the editor from the taskbar. A stays active
+   even if you reopen the editor while A is starting. Select B and press F8.
+   B can click while A waits.
+3) The upper-right overlay summarizes tasks by number. Clicks pass through to
+   the window beneath it. In the editor, 任务 (Tasks) shows the task count.
+   Click it to select a task. The plan dropdown also lists each plan's status.
+4) Select A and press F8 to pause it. Check that B keeps running. To resume
+   A's remaining wait, press F8 again. To end A, select it and click 停止当前.
+   Press F9 to stop all tasks.
+
+Running and paused plans are read-only until stopped. An error affects only
+the task that encountered it. Minimizing a shared target pauses both plans.
+Other plans keep running while you record points. F7 only ends recording
+or cancels window selection.
+
+PointRunner sends one complete left click, right click or double-click at a
+time to each window. The plans have independent timers, so another plan can
+click during a wait. Avoid menus and dialogs. If A opens a menu with a right
+click, B's next click might hit a menu item.
 
 已发送 (Sent) counts outgoing actions only. Apps may ignore messages, open
 menus or take focus. Even if the title and size stay the same, scrolling or
@@ -175,15 +227,16 @@ testing. Create a new plan for a different app.
 5. Legacy screen coordinates
 
 前台模式 (Foreground mode) uses fixed screen coordinates and moves the physical
-pointer. To run a legacy plan, restore the target's original position, bring
-PointRunner to the front, press F8 and confirm. Avoid switching windows or
-moving the mouse during the run.
+pointer. A foreground plan must run alone. Stop all other tasks first.
+Restore the target's original position, bring PointRunner to the front,
+press F8 and confirm. Avoid switching windows or moving the mouse during
+the run. Reopening the editor pauses foreground playback.
 
 To convert, restore the original window position and size, click 转为后台副本
 (Create background copy), hover over the target's content area and press F6.
 The original plan is preserved. All old points must fit inside the same
 window's content area. Check the converted points and test one. If conversion
-fails, press F9 to cancel and record the points in a new plan.
+fails, press F7 to cancel and record the points in a new plan.
 
 6. Troubleshooting
 
@@ -191,9 +244,10 @@ fails, press F9 to cancel and record the points in a new plan.
   restart PointRunner. Dismiss menus and dialogs before using hotkeys.
   Testing requires a valid binding and exactly one selected step.
 • 已暂停 (Paused). Restore a minimized or hidden target, dismiss blocking
-  dialogs and restore its page, title and content area size. If the target
-  was reopened, click 重新绑定 (Rebind), choose it with F6, verify the layout
-  and press F8 to resume. Closing the pause alert stops the run.
+  dialogs and restore its page, title and content area size. Select the
+  affected plan in 任务. If the target was reopened, click 重新绑定 (Rebind),
+  choose it with F6, verify the layout and press F8 to resume. Use F7 to
+  cancel rebinding.
 • Sent but no response. Check coordinates, page and app permissions. Some
   apps ignore background messages. Stop and test a safe point again. If
   nothing happens, avoid increasing the action count.

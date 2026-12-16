@@ -1,5 +1,23 @@
 # 更新记录 · Changelog
 
+## Windows 1.1.0 · 本地测试，尚未发布 / Local testing, unreleased
+
+**简体中文**
+
+公开下载和完整项目包中的 Windows 版仍为 v1.0.0。
+
+- 多套后台方案可同时运行，也可以绑定同一窗口。各自计时，切回编辑器不再暂停后台任务。前台方案仍独占运行，切回编辑器时暂停。
+- 在「任务」或方案下拉列表中选择任务，用 F8 开始、暂停或继续，点「停止当前」单独停止。右上角浮窗按编号汇总进度。运行中和暂停中的方案只读，单个任务报错不影响其他任务。
+- F7 结束取点或取消选窗。F9 随时停止全部任务，包括取点期间。程序向同一窗口依次发送完整的左键、右键或双击动作。等待期间其他任务仍可点击，请避免并行操作菜单。
+
+**English**
+
+The public Windows ZIP and complete bundle still contain v1.0.0.
+
+- Background plans can run together, even in one window. Each keeps its own timing and continues when you reopen the editor. Foreground plans still run alone and pause on restore.
+- Select a plan from 任务 (Tasks) or the plan list. F8 starts, pauses or resumes it. 停止当前 (Stop current) stops just that plan. The upper-right overlay summarizes tasks by number. Running and paused plans are read-only. An error affects only the task that encountered it.
+- F7 finishes recording or cancels window selection. F9 stops all tasks, even while recording. PointRunner sends one complete left click, right click or double-click at a time per window. Avoid menus because another plan can click during a wait.
+
 ## 完整项目包 / Complete bundle · 2026-12-16
 
 [下载 ZIP / Download ZIP](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/PointRunner-bundle-v1.0.0.zip) · [SHA-256](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/SHA256SUMS.txt) · [使用指南 / Guide](docs/BUNDLE.md)

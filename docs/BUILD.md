@@ -4,7 +4,9 @@
 
 在 64 位 Windows 10 或 11 上使用 Windows PowerShell 5.1 和 .NET Framework 4.8 或更高的 4.x 版本。脚本调用 `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`，使用系统自带的 WPF 和 Windows Forms。无需 Visual Studio 或 NuGet。
 
-在仓库根目录运行以下命令。第一条生成 `bin\PointRunner.exe`，第二条编译并运行默认测试。命令中的执行策略只对本次 PowerShell 进程生效。
+要构建 Windows 1.1.0 本地测试版，请将本次 PR 的源码单独放在可写目录。公开的 v1.0.0 ZIP 和完整项目包都不包含这次改动。运行桌面测试或启动程序前，先退出其他 PointRunner 实例，避免争用全局热键。
+
+在该源码的根目录运行以下命令。第一条生成 `bin\PointRunner.exe`，第二条编译并运行默认测试。命令中的执行策略只对本次 PowerShell 进程生效。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\src\Build.ps1
@@ -20,11 +22,19 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
 
 桌面测试覆盖单层绘制窗口、叠放的透明控件、热键冲突和错误显示。使用自建窗口和模拟点击，无需登录微信，也不会控制系统鼠标。`BoundSmoke` 使用 `WindowTests.exe` 作为目标窗口。测试程序、临时文件和界面截图都位于 `bin\test\`。测试不会读取日常使用的 `plans.xml`。
 
+**手动复核并行任务**
+
+1. 启动 `bin\PointRunner.exe`，按[使用说明](../使用说明.txt)第三节创建 A、B，绑定同一测试窗口内两个独立的按钮。各用 F6 取点、F7 返回。
+2. 选 A 按 F8，立即从任务栏打开编辑器，确认 A 正常启动。切换到 B 并按 F8。检查右上角浮窗和测试窗口，确认 A 等待时 B 仍能点击。
+3. 从「任务」选中 A，用 F8 暂停，再点「停止当前」。B 应继续运行。新建方案进入取点，按 F7 后 B 应继续。再次进入取点并按 F9，确认取点结束且全部任务停止。
+
 ## English
 
 Use 64-bit Windows 10 or 11 with Windows PowerShell 5.1 and .NET Framework 4.8 or a later 4.x release. The scripts use `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`, WPF and Windows Forms. No Visual Studio or NuGet setup is needed.
 
-From the repository root, run the first command to build `bin\PointRunner.exe` and the second to compile and run the default tests. The execution policy applies only to each PowerShell process.
+To build the local Windows 1.1.0 test version, check out the pull request in a separate writable folder. The public v1.0.0 ZIP and complete bundle do not include these changes. Close other instances of PointRunner before starting the app or running desktop tests to avoid global shortcut conflicts.
+
+From the root of that checkout, run the first command to build `bin\PointRunner.exe` and the second to compile and run the default tests. The execution policy applies only to each PowerShell process.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\src\Build.ps1
@@ -40,19 +50,25 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
 
 Desktop tests cover a single paint layer, overlapping transparent controls, hotkey conflicts and error reporting. They open their own windows and simulate input without controlling the system pointer or requiring a Weixin account. `BoundSmoke` uses `WindowTests.exe` as its target. Test executables, temporary files and UI screenshots stay in `bin\test\`. The tests leave your own `plans.xml` untouched.
 
-## 发布包和校验值 / Package and checksum
+**Check parallel tasks manually**
 
-在仓库根目录运行打包脚本。它会重新编译程序，运行两组默认测试，然后按明确的文件清单生成 ZIP 和 SHA-256 校验值。不会打包本地方案或测试输出。
+1. Open `bin\PointRunner.exe`. Follow section 3 of the [user guide](../使用说明.txt) to create A and B with separate buttons in one test window. Use F6 to record each point and F7 to return.
+2. Select A and press F8. Immediately reopen the editor from the taskbar and verify A starts. Switch to B and press F8. Check the upper-right overlay and the target window to confirm B clicks while A waits.
+3. Select A in 任务 (Tasks), pause it with F8 and click 停止当前 (Stop current). B should keep running. Create a plan, enter recording mode and press F7. B should continue. Enter recording mode again and press F9. Recording should end and all tasks should stop.
 
-Run the packaging script at the repository root. It rebuilds the app, runs both default suites, and packages only the listed files. User plans and test output are excluded.
+## 本地打包与稳定版校验 / Local packaging and stable release verification
+
+在仓库根目录运行以下命令，重新编译、运行默认测试，并在 `bin\` 生成本地 ZIP 和 `SHA256SUMS.txt`。脚本只打包清单内的文件，排除本地方案和测试输出，不会对外发布。
+
+Run this command at the repository root to rebuild the app, run the default tests and create a local ZIP and `SHA256SUMS.txt` under `bin\`. The script packages only the listed files, excludes user plans and test output, and publishes nothing.
 
 ~~~powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Package.ps1
 ~~~
 
-下载发行包时，把 ZIP 和同一版本的 `SHA256SUMS.txt` 放在同一个文件夹，在该目录运行以下命令。输出 `True` 表示校验值相符。
+校验公开的 Windows v1.0.0 稳定版时，把 ZIP 和同一版本的 `SHA256SUMS.txt` 放在同一个文件夹，在该目录运行以下命令。输出 `True` 表示校验值相符。
 
-For a downloaded release, put the ZIP and its matching checksum file in one folder. Run the following there. A result of `True` means the hashes match.
+To verify the public Windows v1.0.0 release, put the ZIP and its matching checksum file in one folder. Run the following there. A result of `True` means the hashes match.
 
 ~~~powershell
 $expected = ((Get-Content -LiteralPath .\SHA256SUMS.txt -TotalCount 1) -split '\s+')[0]

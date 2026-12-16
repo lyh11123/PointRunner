@@ -6,12 +6,20 @@
 
 ## 1 · Windows 运行控制 / Windows playback controls
 
-目前 F6 用于绑定窗口和取点，F8 用于开始、暂停和继续，F9 用于停止。F8 或 F9 注册失败时，程序会阻止启动。下一步计划支持自定义热键并扩大多显示器测试范围。
+**1.1.0 仅供本地测试。** [从 PR 构建](BUILD.md)后，可同时运行多套后台方案。它们可以绑定同一窗口，分别计时。每次向同一窗口发送完整的左键、右键或双击动作。等待期间其他方案仍能点击，请避开菜单。前台模式仍独占运行。
 
-F6 currently binds a window or records a point. F8 starts, pauses or resumes a run, and F9 stops it. Playback requires successful registration of both F8 and F9. The next step is to support configurable shortcuts and expand multi-monitor testing.
+**1.1.0 is for local testing only.** [Build from the pull request](BUILD.md#english) to run several background plans with independent timers. Plans can share a window. Only one complete left click, right click or double-click is sent at a time to each window. Other plans may click during a wait, so avoid menus. Foreground plans still run alone.
+
+下一步计划支持自定义热键并扩大多显示器测试范围。
+
+The next steps are configurable shortcuts and broader multi-monitor testing.
 
 **验收目标 / Acceptance criteria**
 
+- 切回编辑器时，后台任务应照常启动或继续，前台任务应暂停。用「任务」切换方案，验证 F8 和「停止当前」只控制所选任务，单个任务报错不打断其他任务。<br>
+  Reopening the editor should allow background tasks to start or continue and pause foreground playback. Switch plans in 任务 (Tasks). Check that F8 and 停止当前 (Stop current) affect only the selection and that one task's error leaves other tasks running.
+- 取点时用 F6 记录，F7 返回，其他方案继续运行。选窗或取点时，F9 仍应停止全部任务。<br>
+  Use F6 to record points and F7 to return while other plans keep running. F9 must stop every task even during window selection or recording.
 - 更换热键发生冲突时保留原设置。在准备启动、长时间等待或无限循环时按下停止热键，程序应停止安排后续点击。已入队的消息仍可能生效。<br>
   Keep the original bindings if a replacement conflicts. Stopping during startup, a long wait or an indefinite loop must prevent the next click from being scheduled. Messages already queued may still take effect.
 - 用不同缩放比例的双屏测试同一控件。移动窗口后应命中原控件，无法确认目标时应暂停。后台方案始终不接管系统指针。<br>
