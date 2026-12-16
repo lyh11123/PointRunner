@@ -24,6 +24,8 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
 
 **手动复核并行任务**
 
+复核时请看编辑器底部的实际键位。F7 被占用时，以下步骤改用 Shift+F7。两者都被占用时，从任务栏恢复编辑器即可结束取点或取消选窗。F9 仍应全停。
+
 1. 启动 `bin\PointRunner.exe`，按[使用说明](../使用说明.txt)第三节创建 A、B，绑定同一测试窗口内两个独立的按钮。各用 F6 取点、F7 返回。
 2. 选 A 按 F8，立即从任务栏打开编辑器，确认 A 正常启动。切换到 B 并按 F8。检查右上角浮窗和测试窗口，确认 A 等待时 B 仍能点击。
 3. 从「任务」选中 A，用 F8 暂停，再点「停止当前」。B 应继续运行。新建方案进入取点，按 F7 后 B 应继续。再次进入取点并按 F9，确认取点结束且全部任务停止。
@@ -51,6 +53,8 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
 Desktop tests cover a single paint layer, overlapping transparent controls, hotkey conflicts and error reporting. They open their own windows and simulate input without controlling the system pointer or requiring a Weixin account. `BoundSmoke` uses `WindowTests.exe` as its target. Test executables, temporary files and UI screenshots stay in `bin\test\`. The tests leave your own `plans.xml` untouched.
 
 **Check parallel tasks manually**
+
+Check the active shortcut at the bottom of the editor. If F7 is in use, use Shift+F7 in the steps below. If both are in use, restore the editor from the taskbar to finish recording or cancel window selection. F9 should still stop all tasks.
 
 1. Open `bin\PointRunner.exe`. Follow section 3 of the [user guide](../使用说明.txt) to create A and B with separate buttons in one test window. Use F6 to record each point and F7 to return.
 2. Select A and press F8. Immediately reopen the editor from the taskbar and verify A starts. Switch to B and press F8. Check the upper-right overlay and the target window to confirm B clicks while A waits.

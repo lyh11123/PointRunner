@@ -28,7 +28,7 @@ The ZIP includes Windows, the Android preview, an A/B test app and both source t
 
 1. For the **stable release**, [check the ZIP's SHA-256 hash](docs/BUILD.md) and extract all files to a writable folder. For the **test build**, use a separate folder and exit the stable app first to avoid shortcut conflicts. Open `PointRunner.exe`. The executable is unsigned. No clicks run at startup.
 2. Open a window with a harmless control you can test. Choose **绑定并取点** (Bind and record). Hover over the window's content area and press **F6** once to bind it.
-3. Hover over each position and press **F6** again to record it. Recording itself sends no clicks. Press **F7** (test build) or **F9** (stable) to return to the editor.
+3. Hover over each position and press **F6** again to record it. Recording itself sends no clicks. Press **F7** (test build default) or **F9** (stable) to return to the editor.
 4. Select one step and choose **试点一次** (Test once). This sends a real action. Check the result in the target app. Reopen the editor from the taskbar, set **整套循环** (Rounds) to 1 and uncheck **一直循环** (Repeat forever).
 5. Press **F8** to start. The editor minimizes. Press **F9** if anything goes wrong.
 
@@ -38,6 +38,8 @@ The ZIP includes Windows, the Android preview, an A/B test app and both source t
 | Start, pause or resume | F8 | F8 controls the selected plan only |
 | Stop | F9 stops the single task | **停止当前** (Stop current) stops the selected plan. **全停** (F9) stops all tasks. F9 also works during recording |
 | Reopen the editor from the taskbar | Pauses playback | Background tasks continue, even during startup. Foreground playback still pauses |
+
+The **test build** shows the active shortcut at the bottom of the editor. If F7 is in use, PointRunner switches to **Shift+F7**. If both are in use, restore the editor from the taskbar to finish recording or cancel window selection. Other tasks keep running. **F9 still stops all tasks.**
 
 ## Try two plans in the test build
 

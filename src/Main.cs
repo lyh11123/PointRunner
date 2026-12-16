@@ -53,7 +53,9 @@ namespace PointRunner {
     volatile bool closed;
     bool quiet, dirty, modal, invalid, badRounds;
     bool recording; int recapture=-1, recorded;
-    bool h6,h7,h8,h9;
+    bool h6,h8,h9;
+    string finishKey="F7";
+    string FinishHint { get { return finishKey=="任务栏"?"从任务栏返回":"按 "+finishKey+" 返回"; } }
     Window hud; TextBlock hudText;
     DispatcherTimer saveTimer=new DispatcherTimer();
     static readonly Brush Muted=Paint("#536678"), Dark=Paint("#1B2D40"), Teal=Paint("#086E64"), Red=Paint("#AD2336");
@@ -103,7 +105,7 @@ namespace PointRunner {
        w.SourceInitialized+=(o,e)=>{
           hwnd=new WindowInteropHelper(w).Handle;
           HwndSource.FromHwnd(hwnd).AddHook(Hook);
-          if(testing)h6=h7=h8=h9=true;else Register();
+          if(testing){h6=h8=h9=true;ConfigureCaptureKey(mod=>true);}else Register();
           UpdateTarget();
        };
        w.StateChanged+=(o,e)=>{
@@ -125,13 +127,19 @@ namespace PointRunner {
        else Note(P.Background?"就绪  ·  先绑定窗口，选好点位后可试点一次。":"原方案已保留。点「转为后台副本」或新建方案即可使用后台模式。");
     }
     void Bind(string key,Action code){Btn(key).Click+=(o,e)=>{if(!modal)code();};}
+    internal void ConfigureCaptureKey(Func<uint,bool> register){
+       const uint noRepeat=0x4000, shift=0x0004;
+       finishKey=register(noRepeat)?"F7":register(noRepeat|shift)?"Shift+F7":"任务栏";
+       Txt("FinishKey").Text=finishKey;
+       Btn("Capture").ToolTip="收起窗口后，每按一次 F6 记录一个点，"+FinishHint+"。";
+    }
     void Register(){
        h6=RegisterHotKey(hwnd,1,0x4000,(uint)hotcodes[0]);
        h8=RegisterHotKey(hwnd,2,0x4000,(uint)hotcodes[1]);
        h9=RegisterHotKey(hwnd,3,0x4000,(uint)hotcodes[2]);
-       h7=RegisterHotKey(hwnd,4,0x4000,(uint)hotcodes[3]);
-       if(!h6||!h7||!h8||!h9){
-          hotProblem="热键已被占用："+(!h6?" F6":"")+(!h7?" F7":"")+(!h8?" F8":"")+(!h9?" F9":"")+"。请关闭冲突软件后重新打开。";
+       ConfigureCaptureKey(mods=>RegisterHotKey(hwnd,4,mods,(uint)hotcodes[3]));
+       if(!h6||!h8||!h9){
+          hotProblem="热键已被占用："+(!h6?" F6":"")+(!h8?" F8":"")+(!h9?" F9":"")+"。请关闭冲突软件后重新打开。";
           Note(hotProblem,true); Btn("Capture").IsEnabled=h6&&h9;
           Btn("Retake").IsEnabled=h6&&h9&&rows.SelectedItems.Count==1;
        }
@@ -303,7 +311,7 @@ namespace PointRunner {
        if(recording){
           recorded++;
           if(recapture>=0){EndCapture();Note(msg+"   已更新");}
-          else Overlay("已记录 "+recorded+" 个点   ·   "+msg+"      F6 继续    F7 返回    F9 全停");
+          else Overlay("已记录 "+recorded+" 个点   ·   "+msg+"      F6 继续    "+FinishHint+"    F9 全停");
        }
        if(manual){Box("CoordX").Focus();Box("CoordX").SelectAll();}
     }
@@ -449,11 +457,10 @@ namespace PointRunner {
     }
     void Capture(bool replace){
        if(!Ready()||active||recording||!h6||!h9)return;
-       if(!h7&&jobs.Count>0){Note("F7 被占用，请先释放热键再取点。",true);return;}
        if(P.Background&&TargetStatus(SelectedTarget)!=null){captureAfterBind=true;retakeAfterBind=replace;StartPicker();return;}
        recording=true;recorded=0;recapture=replace?rows.SelectedIndex:-1;
        w.WindowState=WindowState.Minimized;
-       Overlay(replace?"重取第 "+(recapture+1)+" 步   ·   移动鼠标后按 F6    F7 取消    F9 全停":"连续取点   ·   F6 记录当前位置    F7 返回    F9 全停");
+       Overlay(replace?"重取第 "+(recapture+1)+" 步   ·   移动鼠标后按 F6    "+FinishHint+"    F9 全停":"连续取点   ·   F6 记录当前位置    "+FinishHint+"    F9 全停");
     }
     void ExitCapture(){
        if(recording){EndCapture();return;}

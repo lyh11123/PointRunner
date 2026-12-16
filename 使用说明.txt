@@ -12,6 +12,8 @@ F7  结束取点并保留已录步骤，或取消选窗、重新绑定，不影�
 F8  开始、暂停或继续所选方案
 F9  紧急停止全部任务，选窗、取点、准备启动或等待时也有效
 
+下文的 F7 以编辑器底部显示的实际键位为准。F7 被占用时自动改用 Shift+F7。
+两者都被占用时，从任务栏恢复编辑器即可结束取点或取消选窗，其他任务继续。
 「停止当前」只停所选方案。「全停」相当于 F9。已发出的动作无法撤回。
 
 一、第一次运行
@@ -123,6 +125,10 @@ F7  Finish recording and keep the steps, or cancel selection or rebinding
 F8  Start (开始), pause (暂停) or resume (继续) the selected plan
 F9  Stop all tasks, even while picking, recording, starting or waiting
 
+Where this guide says F7, use the shortcut shown at the bottom of the editor.
+If F7 is in use, PointRunner switches to Shift+F7. If both are in use, restore
+the editor from the taskbar to finish recording or cancel window selection.
+Other tasks keep running.
 停止当前 (Stop current) stops only the selected plan. 全停 (Stop all) has the
 same effect as F9. Previously sent actions cannot be recalled.
 

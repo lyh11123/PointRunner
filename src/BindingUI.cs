@@ -42,7 +42,7 @@ namespace PointRunner {
     }
     void Message(string info,bool error=true){
        Note(info,error);
-       if(recording||picking)Overlay(info+"     F6 重试    F7 返回    F9 全停");
+       if(recording||picking)Overlay(info+"     F6 重试    "+FinishHint+"    F9 全停");
        else Flash(info);
     }
     static string Shape(int width,int height){return width+" × "+height;}
@@ -74,7 +74,7 @@ namespace PointRunner {
        Txt("TargetTip").Text=tip;Txt("TargetTip").ToolTip=tip;
        Txt("TargetTip").Foreground=reason!=null?Red:Muted;
        Btn("BindTarget").Content=!bg?"转为后台副本":t!=null?"重新绑定":"绑定窗口";
-       Btn("BindTarget").ToolTip=!bg?"用当前目标窗口换算全部旧点，旧方案会保留。":"移到目标内容区按 F6 绑定。F7 取消，F9 全停。";
+       Btn("BindTarget").ToolTip=!bg?"用当前目标窗口换算全部旧点，旧方案会保留。":"移到目标内容区按 F6 绑定。"+FinishHint+"，F9 全停。";
        Btn("BindTarget").IsEnabled=ready;
        Btn("TryOne").Visibility=bg?Visibility.Visible:Visibility.Collapsed;
        Btn("TryOne").IsEnabled=bg&&usable&&rows.SelectedItems.Count==1;
@@ -84,7 +84,7 @@ namespace PointRunner {
        Btn("Capture").Content=bg&&!usable?"绑定并取点":"连续取点   F6";
        Txt("EmptyHead").Text=bg&&!usable?"先绑定窗口，再按 F6 取点":"鼠标移到目标位置，按 F6 取点";
        Txt("EmptyLine").Text=bg&&!usable?"点「绑定窗口」，把鼠标移到要操作的内容区。":"每按一次添加一步，取点时不会点击目标。";
-       Txt("EmptyLast").Text=bg&&!usable?"第一次按 F6 绑定，随后按 F6 记录，按 F7 返回。":"需要让出屏幕时，点击上方「连续取点」。";
+       Txt("EmptyLast").Text=bg&&!usable?"第一次按 F6 绑定，随后按 F6 记录，"+FinishHint+"。":"需要让出屏幕时，点击上方「连续取点」。";
     }
     void MonitorTarget(){
        if(closed)return;
@@ -108,10 +108,9 @@ namespace PointRunner {
     void StartPicker(){
        if(closed||!Ready()||recording||picking||!h6||!h9||HasForeground)return;
        if(active&&(!Current.Paused||Current.Canceling))return;
-       if(!h7&&jobs.Count>0){Note("F7 被占用，请先释放热键再取点。",true);return;}
        CloseIssue(warningJob);picking=true;
        w.WindowState=WindowState.Minimized;
-       Overlay((active?"重新绑定":P.Background?"绑定窗口":"转换为后台副本")+"   ·   鼠标移到目标内容区，按 F6 确认    F7 取消    F9 全停");
+       Overlay((active?"重新绑定":P.Background?"绑定窗口":"转换为后台副本")+"   ·   鼠标移到目标内容区，按 F6 确认    "+FinishHint+"    F9 全停");
     }
     static void VerifyLayout(Plan p,WindowTarget t){
        if(!p.Background||p.Steps.Count==0)return;
@@ -149,7 +148,7 @@ namespace PointRunner {
                 var step=bound.Steps[i];
                 G.Point pt;
                 try{pt=selected.ToClient(step.X,step.Y);}
-                catch(InvalidOperationException){throw new InvalidOperationException("第 "+(i+1)+" 步无法转换。请把窗口放回原位，或按 F7 后新建方案。");}
+                catch(InvalidOperationException){throw new InvalidOperationException("第 "+(i+1)+" 步无法转换。请把窗口放回原位，或先返回再新建方案。");}
                 step.X=pt.X;step.Y=pt.Y;
              }
           }else VerifyLayout(bound,selected);
@@ -175,7 +174,7 @@ namespace PointRunner {
        }
        if(record){
           Capture(replace);
-          if(!replace)Overlay("已绑定 "+selected.AppName+"    ·    F6 记录点位    F7 返回");
+          if(!replace)Overlay("已绑定 "+selected.AppName+"    ·    F6 记录点位    "+FinishHint+"    F9 全停");
        }else{
           ShowEditor();Note(convert?"已创建后台副本，原方案已保留。请检查点位后再试点。":"已绑定 "+selected.AppName+"。请核对点位，选中一步试点。");
        }
@@ -266,9 +265,9 @@ namespace PointRunner {
     void Help(){
        modal=true;try{
           MessageBox.Show(w,
-            "1. 新建方案，点「绑定窗口」。鼠标移到目标内容区，按 F6 确认。再按 F6 逐个取点，按 F7 返回。旧方案请先把窗口放回原位，点「转为后台副本」后按 F6。原方案会保留。\n\n"+
+            "1. 新建方案，点「绑定窗口」。鼠标移到目标内容区，按 F6 确认。再按 F6 逐个取点，"+FinishHint+"。旧方案请先把窗口放回原位，点「转为后台副本」后按 F6。原方案会保留。\n\n"+
             "2. 选中一步可设左键、右键、双击、次数、间隔和等待。按住 Shift 连选几行可设局部循环。试点一次会实际发送所选的一次动作，请选择无风险的按钮观察效果。\n\n"+
-            "3. F7 结束取点。F8 开始、暂停或继续当前方案，F9 停止所有任务。后台运行时，右上角常驻小浮窗显示已发出的动作数、最近发送时间和剩余等待，不拦截鼠标。打开编辑器不暂停后台任务。可切换方案并启动其他任务，点「任务」查看和管理。同一窗口每次只发送一个完整动作，等待期间其他方案可能插入。前台模式独占，切回会暂停。窗口被遮住或移动可以继续，最小化、标题或尺寸变化会提示。关闭后需重新绑定。\n\n"+
+            "3. F8 开始、暂停或继续当前方案，F9 停止所有任务。后台运行时，右上角常驻小浮窗显示已发出的动作数、最近发送时间和剩余等待，不拦截鼠标。打开编辑器不暂停后台任务。可切换方案并启动其他任务，点「任务」查看和管理。同一窗口每次只发送一个完整动作，等待期间其他方案可能插入。前台模式独占，切回会暂停。窗口被遮住或移动可以继续，最小化、标题或尺寸变化会提示。关闭后需重新绑定。\n\n"+
             "4. 目标程序可能忽略消息、弹出菜单或自行切换焦点。窗口不变时无法识别内部页面变化，请勿切换同一窗口的标签页或滚动内容。不要用于付款、删除等操作。蓝绿色的后台方案不会自动改用真实鼠标。\n\n"+
             "方案保存在本机。重新启动后要重新选择窗口。更多示例见程序旁的「使用说明.txt」。",
             "多点连点器 · 使用说明",MessageBoxButton.OK,MessageBoxImage.Information);

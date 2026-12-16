@@ -6,5 +6,5 @@
 [assembly: AssemblyCopyright("Copyright (c) 2026 lyh11123")]
 [assembly: AssemblyMetadata("License", "MIT")]
 [assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
-[assembly: AssemblyInformationalVersion("1.1.0-preview.1")]
+[assembly: AssemblyFileVersion("1.1.0.2")]
+[assembly: AssemblyInformationalVersion("1.1.0-preview.2")]
