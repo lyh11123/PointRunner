@@ -100,6 +100,7 @@ static class WindowTests
                         messages.Append(SendMessage(box,0xF0,IntPtr.Zero,IntPtr.Zero).ToInt32());
                         break;
                     case "handle": messages.Append(form.Handle.ToInt64()); break;
+                    case "coverHandle": messages.Append(cover.Handle.ToInt64()); break;
                     case "removeCover": ShowWindow(cover.Handle, 0); break;
                     case "cover": ShowWindow(cover.Handle, 4); break;
                     case "move": form.Left += 12; break;
@@ -202,7 +203,17 @@ static class WindowTests
         Reject(delegate { t.Post(new ClickStep { X = 30, Y = 35 }); }, "child border", true);
         Command("checkbox");
         Command("state","0");
+        // On a shared interactive desktop wait for a short idle period before
+        // measuring. The action and both assertions below still run exactly once.
         Point saved=Cursor.Position;
+        var idle=Stopwatch.StartNew();
+        var timeout=Stopwatch.StartNew();
+        while(idle.ElapsedMilliseconds<150){
+            System.Threading.Thread.Sleep(10);
+            Point sample=Cursor.Position;
+            if(sample!=saved){saved=sample;idle.Restart();}
+            Assert(timeout.ElapsedMilliseconds<10000,"desktop cursor is busy, retry when idle");
+        }
         IntPtr initial=GetForegroundWindow();
         t.Post(new ClickStep { X = 129, Y = 32 });
         Command("state","1");

@@ -2,37 +2,51 @@
 
 [简体中文](README.md) · **English**　|　[User guide](使用说明.txt) · [Changelog](CHANGELOG.md) · [Roadmap](#roadmap) · [Technical references](#technical-references) · [Report a problem](CONTRIBUTING.md)
 
-PointRunner automates clicks and taps in the order you choose. On Windows, new plans run in the background. **Playback continues when another window covers the target and pauses when you minimize it.**
+PointRunner automates clicks in the order and at the intervals you choose. On Windows, **run multiple background plans at once** in separate windows or in the same window. You can keep using your mouse and reopen the editor to check progress or start another plan.
 
-On Windows, choose a left click, right click or double-click for each step and set the count, interval and delay. Repeat a group of steps or the entire plan.
-
-**[Download v1.0.0 for Windows (portable ZIP)](https://github.com/lyh11123/PointRunner/releases/download/v1.0.0/PointRunner-v1.0.0-windows.zip)** · [SHA-256 checksum](https://github.com/lyh11123/PointRunner/releases/download/v1.0.0/SHA256SUMS.txt) · [All releases](https://github.com/lyh11123/PointRunner/releases)
+**[Download Windows v1.1.0 (portable ZIP)](https://github.com/lyh11123/PointRunner/releases/download/v1.1.0/PointRunner-v1.1.0-windows.zip)** · [SHA-256 checksum](https://github.com/lyh11123/PointRunner/releases/download/v1.1.0/SHA256SUMS.txt) · [All releases](https://github.com/lyh11123/PointRunner/releases)
 
 Windows 10 / 11 (64-bit) · .NET Framework 4.8 or a later 4.x release · Simplified Chinese interface · [MIT](LICENSE)
 
-**[Download Android preview 0.1.0 (signed APK)](https://github.com/lyh11123/PointRunner/releases/download/android-v0.1.0/PointRunner-android-v0.1.0.apk)** · [SHA-256](https://github.com/lyh11123/PointRunner/releases/download/android-v0.1.0/SHA256SUMS.txt) · [Android guide](android/README.md#english)
+> **Upgrading from v1.0.0?** Press **F7** to finish recording. **F9 stops all tasks**, including those waiting between actions. [Transfer your plans](#windows-plans-and-upgrades)
 
-Android 8.0+ · English and Simplified Chinese · Requires manual accessibility activation. **Foreground gestures may interrupt manual touches.**
+[Android preview 0.1.0 (signed APK)](https://github.com/lyh11123/PointRunner/releases/download/android-v0.1.0/PointRunner-android-v0.1.0.apk) · [SHA-256 checksum](https://github.com/lyh11123/PointRunner/releases/download/android-v0.1.0/SHA256SUMS.txt) · [Android guide](android/README.md#english) · [VM demo](android/demo/README.md)
 
-**[Download the complete project](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/PointRunner-bundle-v1.0.0.zip)** · [SHA-256](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/SHA256SUMS.txt) · [Contents and verification](docs/BUNDLE.md) · [VM demo](android/demo/README.md)
+Android 8.0+ · English and Simplified Chinese · Requires manual accessibility activation. **Taps run in the foreground and may interrupt manual touches.**
 
-The ZIP includes Windows, the Android preview, an A/B test app and both source trees. Extract it and run `Windows\PointRunner.exe`. The optional VM demo requires a separate emulator and system image.
+[Archived project bundle v1.0.0](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/PointRunner-bundle-v1.0.0.zip) · [SHA-256 checksum](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/SHA256SUMS.txt) · [Contents and verification](docs/BUNDLE.md)
 
-![A standalone test window bound to a plan with independent click and delay settings](docs/img/bound.png)
+The archive includes Windows v1.0.0, the Android preview, an A/B test app and both source trees. For parallel tasks, download Windows v1.1.0 above.
+
+![Windows v1.1.0 editor showing two tasks and separate controls to pause or stop the selected plan or stop all tasks](docs/img/parallel.png)
 
 ## Try one round on Windows
 
-1. The Windows executable is unsigned. [Check the ZIP's SHA-256 hash](docs/BUILD.md), extract all files to a writable folder and open `PointRunner.exe`. No clicks run at startup.
+1. [Check the ZIP's SHA-256 hash](docs/BUILD.md) and extract all files to a new writable folder. Exit any other version to avoid shortcut conflicts. Open `PointRunner.exe`. The executable is unsigned. No clicks run at startup.
 2. Open a window with a harmless control you can test. Choose **绑定并取点** (Bind and record). Hover over the window's content area and press **F6** once to bind it.
-3. Hover over each position and press **F6** again to record it. Recording never clicks the target. Press **F9** to return to the editor.
+3. Hover over each position and press **F6** again to record it. Recording itself sends no clicks. Press **F7** to return to the editor and keep the recorded points.
 4. Select one step and choose **试点一次** (Test once). This sends a real action. Check the result in the target app. Reopen the editor from the taskbar, set **整套循环** (Rounds) to 1 and uncheck **一直循环** (Repeat forever).
-5. Press **F8** to start. The editor minimizes. Press **F8** again to pause or resume and **F9** to stop. Switching back to the editor also pauses playback.
+5. Press **F8** to start. The editor minimizes. Press **F9** if anything goes wrong.
 
-| Global key | While recording | During playback |
-| --- | --- | --- |
-| F6 | Bind a window or record a position | No new steps |
-| F8 | Return to the editor with F9 first | Pause or resume |
-| F9 | End recording and keep the recorded steps | Stop scheduling actions, even during a long wait |
+| Shortcut or button | Action |
+| --- | --- |
+| **F6** | Bind the target during window selection or add a step while recording |
+| **F7** | Finish recording or cancel window selection while other tasks continue |
+| **F8** | Start, pause or resume the selected plan |
+| **停止当前** (Stop current) | Stop the selected plan only |
+| **F9** or **全停** (Stop all) | Stop all tasks, even during recording |
+
+The editor shows the active shortcut at the bottom. If F7 is in use, PointRunner switches to **Shift+F7**. If both are in use, restore the editor from the taskbar to finish recording or cancel window selection. Other background tasks keep running.
+
+## Run two plans at once
+
+1. Create background plans A and B. Record one harmless test button for each. Both buttons can be in the same window. Clear **一直循环** and set each plan to send one left click per round for 60 rounds. Set the post-step delay to 3000 ms for A and 1000 ms for B.
+2. Select A and press **F8**. Reopen the editor from the taskbar, select B and press **F8**. The upper-right overlay shows each task's progress by number. B can click while A waits.
+3. Reopen the editor. The **任务** (Tasks) button shows the task count. Use it to select A, or find A in the plan dropdown, which lists each plan's status. Press **F8** to pause A and check that B keeps running. Click **停止当前** to end A, then press **F9** to stop all remaining tasks.
+
+Running and paused plans are read-only until stopped. An error affects only the task that encountered it. Minimizing a shared target pauses both plans. Foreground plans move the physical pointer and must run alone.
+
+**Plans sharing a window can take turns between actions.** PointRunner sends a complete left click, right click or double-click before sending another action to that window. Another plan can click during a wait. Avoid menus, dialogs and controls that change the layout.
 
 ## Two timing examples
 
@@ -42,12 +56,13 @@ The ZIP includes Windows, the Android preview, an A/B test app and both source t
 
 ## Is it running behind another window?
 
-![Running status with three actions sent](docs/img/status.png)
+![Upper-right overlay showing each task's number, action count, last send time and remaining wait](docs/img/parallel-status.png)
 
-A click-through overlay at the top right shows the round, step, wait countdown, total actions sent, and most recent send time. Pausing freezes the wait. The summary stays visible for about four seconds after the run ends.
+The upper-right overlay shows the current task's round, step, action count, last send time and remaining wait, plus up to four other tasks. Clicks pass through the overlay. Pausing freezes the countdown. To see every task, open the editor and choose **任务** (Tasks).
 
 - **Moving or covering the target** keeps playback running. Positions are relative to the target's content area.
 - **Minimizing, hiding, closing, resizing or renaming the target** pauses the run. Unverified controls also trigger a pause. Bind the window again after restarting PointRunner.
+- **A task fails.** The overlay shows its number. Open the plan dropdown and choose the plan marked 异常中止 (Failed) to see the reason at the bottom of the editor.
 - **The counter goes up but nothing happens.** The counter tracks complete actions sent. Some games, webpages and custom controls ignore background messages. Use **试点一次** (Test once) to check the result in the target app.
 - **Legacy plans** in orange foreground mode move the real pointer. Restore the target to its original position, choose **转为后台副本** (Convert to a background copy), then check the points.
 
@@ -55,7 +70,13 @@ A click-through overlay at the top right shows the round, step, wait countdown, 
 
 ## Windows plans and upgrades
 
-Plans live beside the executable in `plans.xml` with the previous version in `plans.xml.bak`. They can contain application names, labels, coordinates and timing. Keep them private. To upgrade, extract the new release to its own folder, close PointRunner, copy your plan files and bind the target again. The application has no built-in telemetry or upload feature.
+1. Exit the old version and back up `plans.xml` beside the executable. Keep `plans.xml.bak` too, if present.
+2. Extract the new ZIP to a separate folder. Before the first launch, copy `plans.xml` next to the new `PointRunner.exe`.
+3. Open the new version and select each background plan you want to run. Choose **绑定窗口** (Bind window) and press **F6** over the original app with its content area at the recorded size. Check the positions and test a step before starting playback.
+
+If the plan file or its backup is locked or temporarily unreadable at startup, PointRunner opens in read-only mode to protect the original file. Release the lock or restore read access and reopen PointRunner.
+
+Plan files can contain application names, labels, coordinates and timing. Keep them private. The app has no built-in telemetry or upload feature.
 
 ## Try the Android preview
 
@@ -89,14 +110,14 @@ Planned support for transferring plans between devices would preserve the step o
 
 ## Build and test on Windows
 
-Run these commands from the repository root in Windows PowerShell 5.1 to build `bin\PointRunner.exe` and run the two default suites. They check action order, timing, and how plans are saved and loaded.
+Download and extract the [v1.1.0 source code](https://github.com/lyh11123/PointRunner/archive/refs/tags/v1.1.0.zip). Run these commands from the repository root in Windows PowerShell 5.1 to build `bin\PointRunner.exe` and run the default tests.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\src\Build.ps1
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test.ps1
 ```
 
-To test window targeting and shortcut conflicts, keep the desktop unlocked and append `-Interactive` to the second command. This runs four additional suites in dedicated test windows. See the [build, test and packaging guide](docs/BUILD.md).
+To test window targeting and shortcut conflicts, keep the desktop unlocked and append `-Interactive` to the second command. The additional tests use dedicated windows. See the [build, test and packaging guide](docs/BUILD.md).
 
 ## License and distribution
 

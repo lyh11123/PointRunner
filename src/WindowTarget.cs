@@ -20,6 +20,7 @@ namespace PointRunner
         const string BadControl = "无法确认点击位置的控件，请检查控件是否可见、可用且属于目标应用。";
 
         readonly IntPtr root;
+        internal bool SameWindow(WindowTarget other) { return other != null && root == other.root; }
         readonly uint processId, threadId;
         readonly string className, title;
         public string AppName { get; private set; }

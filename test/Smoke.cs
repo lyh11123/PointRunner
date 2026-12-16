@@ -67,6 +67,14 @@ class Smoke {
    string location=Path.Combine(Path.GetFullPath("test"),"smoke-"+Guid.NewGuid().ToString("N")+".xml");
    try{
     var app=new Application(){ShutdownMode=ShutdownMode.OnExplicitShutdown};
+    using(var locked=new FileStream(location,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+       u=new MainApp(location,true);
+       u.w.ShowActivated=false;u.w.ShowInTaskbar=false;u.w.Show();Spin(80);
+       Assert(Get<TextBlock>("SaveStatus").Text.Contains("只读")&&!Get<Button>("New").IsEnabled&&
+          !Get<Button>("Go").IsEnabled&&!Get<Grid>("EditZone").IsEnabled,"locked file opens read-only and cannot play a stale plan");
+       u.w.Close();
+    }
+    File.Delete(location);
     u=new MainApp(location,true);
     var history=new List<int>();
     u.fake=s=>{lock(history)history.Add(s.X);};
@@ -85,6 +93,14 @@ class Smoke {
       Get<TextBox>("Delay").Text="55";
     }
     u.rows.SelectedIndex=0;
+    Get<TextBox>("CoordX").Clear();
+    u.rows.SelectedIndex=1;Key(2);Spin(60);
+    Assert(u.engine==null&&u.w.WindowState!=WindowState.Minimized&&u.rows.SelectedIndex==0&&Get<TextBox>("CoordX").Text==""&&history.Count==0,
+        "invalid coordinates block row switches and prevent stale clicks");
+    Get<TextBox>("CoordX").Text="100";
+    u.rows.SelectedItems.Add(u.rows.Items[1]);
+    Assert(u.rows.SelectedItems.Count==2,"multi-selection works after correction");
+    u.Refresh(0,0);
     Get<RadioButton>("Right").IsChecked=true;
     Get<TextBox>("Amount").Text="2";
     Get<TextBox>("Gap").Text="90";

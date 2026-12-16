@@ -11,11 +11,17 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $bin = Join-Path $root 'bin'
 $exe = Join-Path $bin 'PointRunner.exe'
 $version = (Get-Item -LiteralPath $exe).VersionInfo.ProductVersion
-if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid release version' }
+if ($version -notmatch '^\d+\.\d+\.\d+(-preview\.\d+)?$') { throw 'Invalid release version' }
 $name = "PointRunner-v$version-windows.zip"
 $dest = Join-Path $bin $name
-# Keep the linked docs and Android files on the same source snapshot.
-$sourceRoot = 'https://github.com/lyh11123/PointRunner/blob/bundle-v1.0.0/'
+# Pin documentation to the checked-out revision when packaging from Git.
+$ref = 'main'
+if ((Test-Path -LiteralPath (Join-Path $root '.git')) -and (Get-Command git -ErrorAction SilentlyContinue)) {
+    $revision = git -C $root rev-parse --verify HEAD
+    if ($LASTEXITCODE -ne 0 -or $revision -notmatch '^[0-9a-f]{40}$') { throw 'Cannot resolve source revision.' }
+    $ref = $revision
+}
+$sourceRoot = "https://github.com/lyh11123/PointRunner/blob/$ref/"
 $utf8 = [Text.UTF8Encoding]::new($false)
 # Explicit list. Never recurse over an installation or the test/ output folder.
 # 明确列出发布文件，避免将本地方案或测试文件放入压缩包。

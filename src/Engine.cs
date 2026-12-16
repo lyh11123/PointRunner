@@ -37,6 +37,40 @@ namespace PointRunner
         public int Round, Step;
     }
 
+    // FIFO per destination. Never hold the lock while posting messages or waiting between steps.
+    internal sealed class GestureQueue
+    {
+        private readonly LinkedList<object> waiting = new LinkedList<object>();
+
+        internal bool Send(Func<bool> ready, Action post)
+        {
+            LinkedListNode<object> ticket;
+            lock (waiting) ticket = waiting.AddLast(new object());
+            try
+            {
+                lock (waiting)
+                {
+                    while (waiting.First != ticket)
+                    {
+                        if (!ready()) return false;
+                        Monitor.Wait(waiting, 20);
+                    }
+                }
+                if (!ready()) return false;
+                post();
+                return true;
+            }
+            finally
+            {
+                lock (waiting)
+                {
+                    waiting.Remove(ticket);
+                    Monitor.PulseAll(waiting);
+                }
+            }
+        }
+    }
+
     public sealed class Engine
     {
         private readonly object gate = new object();
@@ -45,7 +79,19 @@ namespace PointRunner
         private double waitDeadlineMs;
         private readonly Action<int, int, int, int> progress;
         private readonly Action<string> finished;
-        private readonly Action<ClickStep> click;
+        // Publish the queue and recipient together when a paused task is rebound.
+        private sealed class Route
+        {
+            public GestureQueue Queue;
+            public Action<ClickStep> Send;
+        }
+        private volatile Route route;
+        internal void BindWindow(GestureQueue queue, Action<ClickStep> send)
+        {
+            if (queue == null || send == null || useNativeMouse)
+                throw new InvalidOperationException("后台任务缺少绑定窗口。");
+            route = new Route { Queue = queue, Send = send };
+        }
         private readonly bool useNativeMouse;
         private bool running, paused, stopping;
 
@@ -55,7 +101,7 @@ namespace PointRunner
             this.progress = progress;
             this.finished = finished;
             useNativeMouse = fakeClick == null;
-            click = fakeClick ?? NativeMouse.Click;
+            route = new Route { Send = fakeClick ?? NativeMouse.Click };
         }
 
         public bool Running { get { lock (gate) return running; } }
@@ -247,7 +293,12 @@ namespace PointRunner
             {
                 try
                 {
-                    click(step);
+                    Route dest = route;
+                    if (dest.Queue == null) dest.Send(step);
+                    else if (!dest.Queue.Send(() =>
+                    {
+                        lock (gate) return !stopping && !paused && route == dest;
+                    }, () => dest.Send(step))) continue;
                     return true;
                 }
                 catch (TargetUnavailableException ex)

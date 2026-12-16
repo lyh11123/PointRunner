@@ -17,6 +17,8 @@ namespace PointRunner
     {
         public List<NamedPlan> Items = new List<NamedPlan>();
         public int Selected = 0;
+        // Session only. An unreadable file may contain newer plans than the fallback.
+        internal string SaveBlockReason { get; set; }
     }
 
     public static class Plans
@@ -289,7 +291,7 @@ namespace PointRunner
             return ex is XmlException || ex is InvalidDataException || ex is FormatException || ex is OverflowException;
         }
 
-        private static Library TryRead(string path, out string error)
+        private static Library TryRead(string path, out Exception error)
         {
             error = null;
             try { return Read(path); }
@@ -298,7 +300,7 @@ namespace PointRunner
             catch (Exception ex)
             {
                 if (!InvalidFile(ex) && !(ex is IOException) && !(ex is UnauthorizedAccessException)) throw;
-                error = ex.Message;
+                error = ex;
                 return null;
             }
         }
@@ -306,25 +308,33 @@ namespace PointRunner
         public static Library Load(string path, out string warning)
         {
             warning = null;
-            string error, backupError;
+            Exception error, backupError;
             Library lib = TryRead(path, out error);
             if (lib != null) return lib;
             lib = TryRead(path + ".bak", out backupError);
             if (lib != null || error != null || backupError != null)
             {
-                warning = error == null ? "找不到方案文件。" : "读取方案文件失败：" + error;
-                if (backupError != null) warning += "\r\n读取备份失败：" + backupError;
+                warning = error == null ? "找不到方案文件。" : "读取方案文件失败：" + error.Message;
+                if (backupError != null) warning += "\r\n读取备份失败：" + backupError.Message;
                 warning += lib != null ? "\r\n已从 .bak 备份恢复。" : "\r\n已打开空白方案。";
-                if (error != null) warning += "\r\n下次保存时，损坏的原文件将保留为 .corrupt-*。";
             }
-            if (lib != null) return lib;
-            lib = new Library();
-            lib.Items.Add(new NamedPlan { Title = "默认方案", Data = new Plan { Background = true } });
+            if (lib == null)
+            {
+                lib = new Library();
+                lib.Items.Add(new NamedPlan { Title = "默认方案", Data = new Plan { Background = true } });
+            }
+            if ((error != null && !InvalidFile(error)) || (backupError != null && !InvalidFile(backupError)))
+            {
+                lib.SaveBlockReason = "方案文件或备份暂时无法访问，本次只读。请检查文件占用和权限后重新打开连点器。";
+                warning = lib.SaveBlockReason + "\r\n" + warning;
+            }
+            else if (error != null) warning += "\r\n下次保存时，损坏的原文件将保留为 .corrupt-*。";
             return lib;
         }
 
         public static void Save(string path, Library lib)
         {
+            if (lib != null && lib.SaveBlockReason != null) throw new IOException(lib.SaveBlockReason);
             Validate(lib);
             path = Path.GetFullPath(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path));

@@ -75,6 +75,7 @@
      <Button Name="More" Width="42" Content="•••" Padding="0" ToolTip="重命名、另存为副本或删除方案"/>
     </StackPanel>
     <Button DockPanel.Dock="Right" Name="Help" Content="使用说明" Margin="14,0,0,0"/>
+    <Button DockPanel.Dock="Right" Name="Tasks" Content="任务  0" MinWidth="88" Margin="10,0,0,0" Foreground="#086E64" ToolTip="查看运行和暂停的任务，选择一项进行管理"/>
     <TextBlock DockPanel.Dock="Right" Name="SaveStatus" Text="自动保存到本机" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}"/>
    </DockPanel>
   </Border>
@@ -99,7 +100,7 @@
      <DockPanel Margin="17,0,15,0" VerticalAlignment="Center" LastChildFill="False">
       <TextBlock Text="点击步骤" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
       <Border Margin="9,0,0,0" Padding="8,2" CornerRadius="10" Background="#EAF0F5" VerticalAlignment="Center"><TextBlock Name="StepCount" Text="0" FontSize="12" Foreground="#53667A"/></Border>
-      <Button DockPanel.Dock="Right" Name="Capture" Style="{StaticResource Solid}" ToolTip="收起窗口后，每按一次 F6 记录一个点，按 F9 返回" Content="连续取点   F6"/>
+      <Button DockPanel.Dock="Right" Name="Capture" Style="{StaticResource Solid}" Content="连续取点   F6"/>
       <Button DockPanel.Dock="Right" Name="Add" Content="手动添加" Margin="0,0,8,0" ToolTip="在列表末尾新建一个可编辑的坐标"/>
       <Button Name="Order" DockPanel.Dock="Right" Content="预览顺序" Margin="0,0,8,0" ToolTip="检查整轮逻辑，不移动鼠标或执行点击"/>
      </DockPanel>
@@ -184,13 +185,14 @@
      <CheckBox Name="Forever" Content="一直循环" VerticalAlignment="Center" VerticalContentAlignment="Center" Cursor="Hand"/>
     </StackPanel>
     <Button Name="Go" Style="{StaticResource Solid}" DockPanel.Dock="Right" Width="142" Height="42" FontSize="14" Content="▶  开始    F8"/>
-    <Button Name="Stop" DockPanel.Dock="Right" Margin="0,0,9,0" Width="112" Height="42" Foreground="#A32C36" Content="停止    F9" IsEnabled="False"/>
-    <TextBlock Name="Estimate" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,15,0" Foreground="{StaticResource Muted}" FontSize="12"/>
+    <Button Name="Stop" DockPanel.Dock="Right" Margin="0,0,9,0" Width="112" Height="42" Foreground="#A32C36" Content="停止当前" ToolTip="仅停止当前选中的方案" IsEnabled="False"/>
+    <Button Name="StopAll" DockPanel.Dock="Right" Margin="0,0,9,0" Height="42" MinWidth="103" Content="全停   F9" Foreground="#A32C36" ToolTip="停止所有任务并退出取点" IsEnabled="False"/>
+    <TextBlock Name="Estimate" MaxWidth="150" TextTrimming="CharacterEllipsis" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,15,0" Foreground="{StaticResource Muted}" FontSize="12"/>
    </DockPanel>
   </Border>
   <DockPanel Grid.Row="4" Margin="23,0,23,0" LastChildFill="True" VerticalAlignment="Center" TextElement.FontSize="11.7" TextElement.Foreground="{StaticResource Muted}">
    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-    <Border Style="{StaticResource Key}" Margin="12,0,5,0"><TextBlock Text="F6" Foreground="#283A50"/></Border><TextBlock Text="取点" VerticalAlignment="Center"/><Border Style="{StaticResource Key}" Margin="12,0,5,0"><TextBlock Text="F8" Foreground="#283A50"/></Border><TextBlock Text="开始 / 暂停" VerticalAlignment="Center"/><Border Style="{StaticResource Key}" Margin="12,0,5,0"><TextBlock Text="F9" Foreground="#283A50"/></Border><TextBlock Text="停止" VerticalAlignment="Center"/>
+    <Border Style="{StaticResource Key}" Margin="12,0,5,0"><TextBlock Text="F6" Foreground="#283A50"/></Border><TextBlock Text="取点" VerticalAlignment="Center"/><Border Style="{StaticResource Key}" Margin="12,0,5,0"><TextBlock Name="FinishKey" Text="F7" Foreground="#283A50"/></Border><TextBlock Text="结束取点" VerticalAlignment="Center"/><Border Style="{StaticResource Key}" Margin="12,0,5,0"><TextBlock Text="F8" Foreground="#283A50"/></Border><TextBlock Text="当前方案" VerticalAlignment="Center"/><Border Style="{StaticResource Key}" Margin="12,0,5,0"><TextBlock Text="F9" Foreground="#283A50"/></Border><TextBlock Text="全部停止" VerticalAlignment="Center"/>
    </StackPanel>
    <TextBlock Name="Status" Text="就绪" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
   </DockPanel>

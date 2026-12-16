@@ -147,6 +147,38 @@ public static class PlanTests
               File.ReadAllText(path).Contains("version=\"2\""), "save after v1 recovery");
     }
 
+    private static void LockedAtStartup(string folder)
+    {
+        string path = Path.Combine(folder, "locked.xml");
+        string backup = path + ".bak", warning;
+        Library lib = Plans.Load(path, out warning);
+        lib.Items[0].Title = "旧版";
+        Plans.Save(path, lib);
+        lib.Items[0].Title = "最新版";
+        Plans.Save(path, lib);
+        string current = File.ReadAllText(path), previous = File.ReadAllText(backup);
+
+        foreach (string lockedPath in new[] { path, backup })
+        {
+            if (lockedPath == backup) File.Delete(path);
+            Library fallback;
+            using (File.Open(lockedPath, FileMode.Open, FileAccess.Read, FileShare.None))
+                fallback = Plans.Load(path, out warning);
+
+            // A delayed autosave must not overwrite a newer file after the lock clears.
+            fallback.Items[0].Title = "临时改动";
+            bool blocked = false;
+            try { Plans.Save(path, fallback); } catch (IOException) { blocked = true; }
+            Check(blocked, "save after a startup read lock must be refused");
+            Check(warning != null && warning.Contains("只读"), "read lock needs a visible warning");
+            Check((lockedPath == path ? File.ReadAllText(path) == current : !File.Exists(path)) &&
+                  File.ReadAllText(backup) == previous, "read lock must preserve both files");
+        }
+        Library reopened = Plans.Load(path, out warning);
+        Plans.Save(path, reopened);
+        Check(File.Exists(path) && reopened.Items[0].Title == "旧版", "save after reopening unlocked backup");
+    }
+
     private static void Storage(string folder)
     {
         string path = Path.Combine(folder, "测试.xml");
@@ -250,7 +282,7 @@ public static class PlanTests
         if (!Directory.Exists(root)) throw new DirectoryNotFoundException("Run from the project directory.");
         string folder = Path.Combine(root, "PlanTests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
-        try { Storage(folder); Migration(folder); }
+        try { Storage(folder); Migration(folder); LockedAtStartup(folder); }
         finally
         {
             foreach (string file in Directory.GetFiles(folder)) File.Delete(file);

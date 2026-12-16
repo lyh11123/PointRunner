@@ -22,7 +22,7 @@ body:
     id: version
     attributes:
       label: 软件版本、系统版本与显示缩放 · App version, OS and display scale
-      placeholder: v1.0.0 / Windows 11 / 125%
+      placeholder: v1.1.0 / Windows 11 / 125%
     validations:
       required: true
   - type: textarea
