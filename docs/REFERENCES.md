@@ -28,10 +28,14 @@ The following Microsoft Learn pages were checked separately when preparing the W
 
 | Microsoft Learn | 核对内容 | What was checked |
 | --- | --- | --- |
-| [RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey) · [WM_HOTKEY](https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-hotkey) | [Main.cs](../src/Main.cs) 注册全局热键。[BindingUI.cs](../src/BindingUI.cs) 在 F8 或 F9 注册失败时阻止启动。 | Global hotkeys can conflict. A run requires both F8 for playback control and F9 for stopping. |
+| [RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey) · [WM_HOTKEY](https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-hotkey) | [Main.cs](../src/Main.cs) 注册全局热键。[Hotkeys.cs](../src/Hotkeys.cs) 在 v1.2.0 管理按键冲突和保存。[BindingUI.cs](../src/BindingUI.cs) 在运行键或全停键不可用时阻止启动。 | [Hotkeys.cs](../src/Hotkeys.cs) handles conflicts and local settings in v1.2.0. Playback requires both the configured Start/Pause and Stop all keys (defaults F8 and F9). |
 | [MapWindowPoints](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-mapwindowpoints) · [PhysicalToLogicalPointForPerMonitorDPI](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-physicaltologicalpointforpermonitordpi) | 屏幕、父窗口和子窗口之间的坐标换算，以及接收窗口的 DPI 缩放。 | Mapping points between screen, parent and child coordinates, then accounting for the recipient’s DPI settings. |
 | [SendInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput) | [Engine.cs](../src/Engine.cs) 在前台模式检查实际插入的输入事件数。Windows 完整性级别可能限制输入。 | Foreground mode checks how many input events Windows accepted. Integrity levels may restrict input. |
 | [WPF threading model](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/threading-model) | 执行线程通过 `Dispatcher.BeginInvoke` 将进度更新交给界面线程。 | The worker schedules progress updates on the UI thread through `Dispatcher.BeginInvoke`. |
+
+v1.2.0 的[快捷键窗口](../src/ShortcutUI.cs)可录入按键组合，[局部循环窗口](../src/LoopDialog.cs)提供起止步骤选择。用[快捷键测试](../test/HotkeyTests.cs)模拟注册冲突和保存失败，无需抢占实际键位。
+
+The [shortcut dialog](../src/ShortcutUI.cs) captures key combinations and the [loop dialog](../src/LoopDialog.cs) selects group endpoints. [Shortcut tests](../test/HotkeyTests.cs) simulate conflicts and persistence failures without claiming real shortcuts.
 
 ### Windows SDK 结构和消息 / Windows SDK structures and messages
 
