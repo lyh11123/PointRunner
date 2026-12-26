@@ -25,6 +25,14 @@ The review covers the released C#, XAML, manifest, icon generator, tests, build 
 - 微信、Weixin、WeChat、Qt 和 Chromium 等名称仅用于说明兼容范围或识别窗口类。程序未包含这些产品的 SDK、商标图像或源代码，亦无官方合作或背书。 These product names identify compatibility cases and window classes. No SDKs, brand artwork, or source code from these products are included. No endorsement is implied.
 - 参考资料的版权归各自权利人所有。Linux 资料用于后续设计。 The linked documentation belongs to its respective rights holders. Linux sources describe design options.
 
+## 界面设计参考 / Interface design references
+
+- Apple [Typography](https://developer.apple.com/design/human-interface-guidelines/typography) 与 [Layout](https://developer.apple.com/design/human-interface-guidelines/layout) 用于核对层次、留白和可读性。We reviewed the hierarchy, spacing and legibility against Apple's Human Interface Guidelines.
+- Microsoft [键盘快捷键 / Keyboard accelerators](https://learn.microsoft.com/windows/apps/develop/input/keyboard-accelerators) 与 [系统字体 / International fonts](https://learn.microsoft.com/windows/apps/design/globalizing/loc-international-fonts) 用于选择键位提示方式及 Windows 本机字体。We consulted these guides on shortcut labels and installed system fonts.
+- Vercel [Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines) 供检查键盘焦点、按键替代操作和错误提示。We consulted Vercel's checklist for focus, alternative inputs and validation feedback.
+
+这些参考资料的权利归各自作者所有。发行包未复制其代码、美术或字体文件。The authors retain rights to their materials. No code, artwork or fonts from these guides are distributed.
+
 ## Android 0.1.0
 
 安卓应用使用系统框架。图标由本项目的 [vector XML](android/app/src/main/res/drawable/ic_runner.xml) 定义，图片来自自建测试页和虚拟机。检查本次代码与构建记录，未发现直接复制的第三方实现。以下工具、库、模拟器和镜像用于开发、构建或测试，均不随 APK 分发。
