@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -30,14 +30,15 @@ class Smoke {
  }
  static T Get<T>(string name) where T:FrameworkElement {return (T)u.w.FindName(name);}
  static void Click(string b){var c=Get<Button>(b); c.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));}
- static void Screen(string name){
-   u.w.UpdateLayout();Spin(100);var v=(FrameworkElement)u.w.Content;
+ static void Screen(string name,Window dialog=null){
+   var window=dialog??u.w;
+   window.UpdateLayout();Spin(100);var v=(FrameworkElement)window.Content;
    var canvas=new RenderTargetBitmap((int)v.ActualWidth,(int)v.ActualHeight,96,96,PixelFormats.Pbgra32);
    canvas.Render(v);
    var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(canvas));
    using(var f=File.Create("test\\"+name+".png"))png.Save(f);
  }
- static void Modal(string key,string content){
+ static void Modal(string key,string content,Action<Window> interact=null){
    var d=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(180)};
    Exception fail=null;bool seen=false;
    d.Tick+=(s,e)=>{
@@ -45,7 +46,10 @@ class Smoke {
     var dialog=Application.Current.Windows.Cast<Window>().FirstOrDefault(x=>x.IsVisible&&x!=u.w&&x.Owner==u.w);
     if(dialog==null){fail=new Exception("No dialog");return;}
     try{
-      if(key=="Order"){
+      if(interact!=null){
+        interact(dialog);
+        if(dialog.IsVisible)throw new Exception("dialog stayed open");
+      }else if(key=="Order"){
         var panel=(DockPanel)dialog.Content;
         var text=((TextBox)panel.Children[panel.Children.Count-1]).Text;
         if(!text.Contains("A ×3") || !text.Contains("点位 D"))throw new Exception("preview did not include group/range");
@@ -62,6 +66,44 @@ class Smoke {
    };
    d.Start();Click(key);d.Stop();if(fail!=null)throw fail;
    Assert(seen,"dialog "+key);
+ }
+ static void CheckLoopDialog(){
+   u.Refresh(0,0);
+   Modal("Group","",dialog=>{
+     var first=dialog.FindName("LoopFirst") as ListBox;
+     var last=dialog.FindName("LoopLast") as ListBox;
+     var count=dialog.FindName("LoopCount") as TextBox;
+     var save=dialog.FindName("LoopApply") as Button;
+     Assert(first!=null&&last!=null&&count!=null&&save!=null,"choose loop endpoints from one selected step");
+     Assert(first.SelectedIndex==0&&last.SelectedIndex==0,"single-step default range");
+     first.SelectedIndex=1;
+     Assert(!save.IsEnabled,"reversed range blocked");
+     last.SelectedIndex=2;
+     count.Text="1";
+     Assert(!save.IsEnabled,"invalid repeat blocked");
+     ((Button)dialog.FindName("LoopPlus")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+     Assert(save.IsEnabled&&count.Text=="2","adjust repeats with mouse");
+     save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   });
+   Assert(u.P.Steps[0].Group==0&&u.P.Steps[1].Group>0&&u.P.Steps[2].Repeat==2&&u.P.Steps[3].Group==0,
+          "only B-C grouped without Shift");
+   u.Refresh(2,2);
+   Modal("Group","",dialog=>{
+     Assert(((ListBox)dialog.FindName("LoopFirst")).SelectedIndex==1&&
+            ((ListBox)dialog.FindName("LoopLast")).SelectedIndex==2,"one member opens the entire group");
+     ((TextBox)dialog.FindName("LoopCount")).Text="4";
+     ((ListBox)dialog.FindName("LoopLast")).SelectedIndex=3;
+     Assert(!((Button)dialog.FindName("LoopApply")).IsEnabled,"overlap blocked");
+     ((Button)dialog.FindName("LoopCancel")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   });
+   Assert(u.P.Steps[2].Repeat==2&&u.P.Steps[3].Group==0,"cancel preserves loop");
+   u.Refresh(1,2);
+   Modal("Group","",dialog=>{
+     ((TextBox)dialog.FindName("LoopCount")).Text="3";
+     Screen("loop",dialog);
+     ((Button)dialog.FindName("LoopApply")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   });
+   Assert(u.P.Steps[1].Group>0&&u.P.Steps[2].Repeat==3,"B-C loop");
  }
  [STAThread]public static int Main(){
    string location=Path.Combine(Path.GetFullPath("test"),"smoke-"+Guid.NewGuid().ToString("N")+".xml");
@@ -107,7 +149,7 @@ class Smoke {
     Get<TextBox>("Rounds").Text="2";
     u.rows.SelectedIndex=2;Get<RadioButton>("Double").IsChecked=true;
     Assert(u.P.Steps[0].Button==1&&u.P.Steps[2].Button==2&&u.P.Steps[0].Count==2&&u.P.Rounds==2,"step controls and rounds");
-    u.Refresh(1,2);Modal("Group","3");Assert(u.P.Steps[1].Group>0&&u.P.Steps[2].Repeat==3,"B-C loop");Modal("Order","");
+    CheckLoopDialog();Modal("Order","");
     u.Refresh(1,1);Spin(140);Screen("loaded");
     u.Save();
     string warning;
