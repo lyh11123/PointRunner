@@ -55,7 +55,7 @@ namespace PointRunner {
        SetState();
        w.WindowState=WindowState.Minimized;
        NewFeedback(j);
-       if(!runtime.Background)Overlay("准备开始    ·    F8 暂停    F9 全停");
+       if(!runtime.Background)Overlay("准备开始    ·    "+RunLabel+" 暂停    "+StopLabel+" 全停");
     }
     void SetState(){
        var j=Current;
@@ -63,7 +63,7 @@ namespace PointRunner {
        if(library.SaveBlockReason!=null){
           E<Border>("TargetBar").IsEnabled=E<Grid>("EditZone").IsEnabled=false;
           E<StackPanel>("ProfileBar").IsEnabled=E<StackPanel>("Options").IsEnabled=false;
-          Btn("Tasks").IsEnabled=Btn("Go").IsEnabled=Btn("Stop").IsEnabled=Btn("StopAll").IsEnabled=false;
+          Btn("Shortcuts").IsEnabled=Btn("Tasks").IsEnabled=Btn("Go").IsEnabled=Btn("Stop").IsEnabled=Btn("StopAll").IsEnabled=false;
           return;
        }
        E<Border>("TargetBar").IsEnabled=!busy&&!exclusive;
@@ -72,8 +72,13 @@ namespace PointRunner {
        E<StackPanel>("Options").IsEnabled=!busy;
        Btn("Stop").IsEnabled=busy&&!j.Canceling;
        Btn("Help").IsEnabled=!exclusive;
-       Btn("Go").Content=busy?(j.Paused?"继续    F8":"暂停    F8"):"▶  开始    F8";
-       Btn("Go").IsEnabled=busy?!j.Canceling:jobs.Count==0||P.Background;
+       Btn("Go").Content=ButtonKey(busy?(j.Paused?"继续":"暂停"):"开始",RunLabel);
+       Btn("Go").ToolTip=RunLabel+"  开始、暂停或继续选中方案";
+       Btn("Shortcuts").IsEnabled=jobs.Count==0;
+       Btn("Shortcuts").ToolTip=jobs.Count==0?"设置全局快捷键":"停止所有任务后可改键";
+       Txt("TaskState").Text=busy?"#"+j.Id+"  "+j.State:jobs.Count>0?"当前空闲":"未运行";
+       Txt("TaskState").Foreground=busy?(j.Paused?Paint("#935008"):Teal):Muted;
+       Btn("Go").IsEnabled=busy?!j.Canceling:(jobs.Count==0||P.Background)&&(hwnd==IntPtr.Zero||h8&&h9);
        Btn("Tasks").Content="任务  "+jobs.Count;
        Btn("Tasks").IsEnabled=jobs.Count>0;
        Btn("StopAll").IsEnabled=jobs.Count>0;
@@ -118,7 +123,7 @@ namespace PointRunner {
        SetState();
        if(j==Current){ShowPlanStatus();w.WindowState=WindowState.Minimized;}
        if(j.Runtime.Background)PaintFeedback();
-       else Overlay("准备继续    ·    F8 暂停    F9 全停");
+       else Overlay("准备继续    ·    "+RunLabel+" 暂停    "+StopLabel+" 全停");
     }
     void Pause(Playback j,string cause){
        if(!IsLive(j)||j.Canceling)return;
@@ -127,7 +132,7 @@ namespace PointRunner {
        j.Paused=true;j.PauseCause=cause;SetState();
        if(j==Current)ShowPlanStatus();
        if(j.Runtime.Background)PaintFeedback();
-       else Overlay("已暂停   ·   "+j.Progress+"      F8 继续    F9 停止");
+       else Overlay("已暂停   ·   "+j.Progress+"      "+RunLabel+" 继续    "+StopLabel+" 停止");
     }
     void BeginRun(Playback j){
        j.Starter.Stop();
@@ -139,9 +144,9 @@ namespace PointRunner {
           if(why!=null){Block(j,why);return;}
        }
        if(j.Worker!=null){
-          j.Worker.Resume();
+          j.Worker.Resume();SetState();
           if(j==Current)ShowPlanStatus();
-          if(!runtime.Background)Overlay("正在运行    ·    F8 暂停    F9 停止");
+          if(!runtime.Background)Overlay("正在运行    ·    "+RunLabel+" 暂停    "+StopLabel+" 停止");
           return;
        }
        j.Worker=new Engine((round,i,pass,action)=>{
@@ -152,7 +157,7 @@ namespace PointRunner {
              j.Progress="第 "+round+(runtime.Forever?"":"/"+runtime.Rounds)+" 轮    第 "+(i+1)+"/"+runtime.Steps.Count+" 步"+
                 (step.Group==0?"":"    组内 "+pass+"/"+step.Repeat)+(step.Count>1?"    动作 "+action+"/"+step.Count:"");
              if(Current==j)ShowPlanStatus();
-             if(!runtime.Background)Overlay(j.Progress+"      F8 暂停    F9 停止");
+             if(!runtime.Background)Overlay(j.Progress+"      "+RunLabel+" 暂停    "+StopLabel+" 停止");
           }));
        },result=>{
           if(!closed)w.Dispatcher.BeginInvoke(new Action(()=>Finish(j,result)));
@@ -165,7 +170,7 @@ namespace PointRunner {
              }));
           };
        }
-       try{j.Worker.Start(runtime);}catch(Exception ex){Finish(j,ex.Message);}
+       try{j.Worker.Start(runtime);SetState();}catch(Exception ex){Finish(j,ex.Message);}
     }
     internal void Stop(){StopJob(Current);}
     void StopJob(Playback j){

@@ -1,5 +1,23 @@
 # 更新记录 · Changelog
 
+## Windows v1.2.0 · 2026-12-27 · 正式版 / Stable release
+
+[Windows ZIP](https://github.com/lyh11123/PointRunner/releases/download/v1.2.0/PointRunner-v1.2.0-windows.zip) · [Android 0.1.0 APK](https://github.com/lyh11123/PointRunner/releases/download/v1.2.0/PointRunner-android-v0.1.0.apk) · [SHA-256](https://github.com/lyh11123/PointRunner/releases/download/v1.2.0/SHA256SUMS.txt) · [校验方法 / Verification](docs/RELEASE.md)
+
+**简体中文**
+
+- 取点、结束取点、开始或暂停、全部停止四个全局快捷键均可自定义。默认仍为 F6～F9。改动全停键后，F9 不再全停。键位冲突时会提示，不再自动添加 Shift。
+- 停止所有任务后打开「快捷键」，点键位并按新键，点「保存并应用」。若发生冲突，原来可用的键位仍然有效。设置单独保存在 `hotkeys.ini`，原有 `plans.xml` 可继续使用。
+- 「局部循环」可直接选择起始步骤、结束步骤和执行遍数，仍支持 Shift 连选。预览可帮助核对执行顺序。
+- 同一发布页提供 Windows 免安装包、原签名 Android 0.1.0 预览版和统一校验清单。Android 应用功能未变。
+
+**English**
+
+- Rebind Record, Finish recording, Start/Pause and Stop all. F6–F9 remain the defaults. Changing Stop all releases F9 from that action. The app flags conflicts and no longer adds Shift automatically.
+- Stop all tasks and open 快捷键 (Shortcuts). Select a binding, press the new key and click 保存并应用 (Save and apply). If a replacement conflicts, the current active bindings keep working. Shortcuts live in `hotkeys.ini` alongside existing `plans.xml` files.
+- Select a group's first step, last step and total passes directly. Shift-selection still works. Preview the sequence to check the order.
+- One release page now offers the portable Windows build, the original signed Android 0.1.0 preview and a shared checksum manifest. The Android app is unchanged.
+
 ## Windows v1.1.0 · 2026-12-16 · 正式版 / Stable release
 
 [下载 Windows ZIP / Download Windows ZIP](https://github.com/lyh11123/PointRunner/releases/download/v1.1.0/PointRunner-v1.1.0-windows.zip) · [SHA-256](https://github.com/lyh11123/PointRunner/releases/download/v1.1.0/SHA256SUMS.txt) · [使用说明 / User guide](使用说明.txt)

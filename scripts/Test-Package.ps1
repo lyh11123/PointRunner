@@ -7,6 +7,17 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = Split-Path -Parent $PSScriptRoot
 $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $ZipPath).ProviderPath)
 try {
+    # Exact names and counts also exclude duplicate entries, user preferences and backups.
+    $allowed = @('PointRunner.exe', '使用说明.txt', 'LICENSE', 'LICENSE.zh-CN.md',
+                 'THIRD_PARTY_NOTICES.md', 'README.md', 'README.en.md', 'CHANGELOG.md', 'CONTRIBUTING.md')
+    foreach ($item in $zip.Entries) {
+        if ($allowed -cnotcontains $item.FullName) { throw "Unexpected file $($item.FullName)" }
+        if ($item.Length -eq 0) { throw "Empty file $($item.FullName)" }
+    }
+    foreach ($required in $allowed) {
+        if (!$zip.GetEntry($required)) { throw "Missing $required" }
+    }
+    if ($zip.Entries.Count -ne $allowed.Count) { throw 'Duplicate package entry' }
     $appStream = $zip.GetEntry('PointRunner.exe').Open()
     try { $appHash = (Get-FileHash -InputStream $appStream).Hash } finally { $appStream.Dispose() }
     $app = Join-Path $root 'bin\PointRunner.exe'
@@ -19,11 +30,7 @@ try {
     if ((Split-Path -Leaf $ZipPath) -ne "PointRunner-v$product-windows.zip" -or (Get-FileHash -LiteralPath $app).Hash -ne $appHash) {
         throw "Expected the current Windows executable, received $product"
     }
-    foreach ($required in 'PointRunner.exe','README.md','README.en.md','LICENSE','使用说明.txt') {
-        if (!$zip.GetEntry($required)) { throw "Missing $required" }
-    }
     foreach ($entry in $zip.Entries) {
-        if ($entry.FullName -match '[/\\]|^plans\.|\.p12$') { throw "Unexpected file $entry" }
         if ($entry.Name -notlike '*.md') { continue }
         $reader = [IO.StreamReader]::new($entry.Open())
         try { $body = $reader.ReadToEnd() } finally { $reader.Dispose() }
@@ -32,6 +39,10 @@ try {
             if (!$body.Contains("$baseUrl/PointRunner-v$product-windows.zip") -or
                 !$body.Contains("$baseUrl/SHA256SUMS.txt")) {
                 throw "Windows downloads in $entry do not match $product"
+            }
+            $apk = "$baseUrl/PointRunner-android-v0.1.0.apk"
+            if ([version]$product -ge [version]'1.2.0' -and !$body.Contains("]($apk)")) {
+                throw "Missing same-release Android download in $entry"
             }
         }
         foreach ($link in [regex]::Matches($body, '\]\(([^)]+)\)')) {

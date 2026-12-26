@@ -1,5 +1,6 @@
 # User data / 本地方案与恢复文件
 plans.xml*
+hotkeys.ini*
 *.xml.bak
 *.local
 *.user

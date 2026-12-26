@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
+using Keys = System.Windows.Forms.Keys;
 
 namespace PointRunner.Tests
 {
@@ -10,6 +11,7 @@ namespace PointRunner.Tests
     {
         public static void Main()
         {
+            ForegroundModifiers();
             ConcurrentDelivery();
             Validation();
             LoopsAndProgress();
@@ -27,7 +29,44 @@ namespace PointRunner.Tests
 
         private static void Check(bool success, string label)
         {
-            if (!success) throw new Exception(label);
+            if (!success)
+            {
+                Console.Error.WriteLine("FAILED: " + label);
+                throw new Exception(label);
+            }
+        }
+
+        private static void ForegroundModifiers()
+        {
+            var step = new ClickStep { Button = 2 };
+            foreach (var modifier in new[] { Keys.ControlKey, Keys.ShiftKey, Keys.Menu, Keys.LWin, Keys.RWin })
+            {
+                // Hold the key from the start, after positioning, or between the two presses.
+                for (int when = 0; when <= 2; when++)
+                {
+                    int positions = 0, presses = 0;
+                    string error = null;
+                    try
+                    {
+                        Engine.ForegroundClick(step,
+                            key => key == modifier && (when == 0 || when == 1 && positions > 0 ||
+                                when == 2 && presses > 0) ? short.MinValue : (short)0,
+                            (s, second) => positions++, right => presses++);
+                    }
+                    catch (InvalidOperationException ex) { error = ex.Message; }
+                    Check(error != null && error.Contains("松开") && (when != 2 || error.Contains("第一次")),
+                        "report blocked foreground click: " + modifier + " at " + when);
+                    Check(presses == (when == 2 ? 1 : 0) && (when != 0 || positions == 0),
+                        "no movement while held, no modified press: " + modifier + " at " + when);
+                }
+            }
+            string trace = "";
+            for (step.Button = 0; step.Button <= 2; step.Button++)
+                Engine.ForegroundClick(step, key => 1,
+                    (s, second) => trace += second ? "check " : "move ",
+                    right => trace += right ? "right " : "left ");
+            Check(trace == "move left move right move left check left ",
+                "ignore low bit and verify pointer before second press without moving it again");
         }
 
         private static Plan MakePlan(params ClickStep[] steps)

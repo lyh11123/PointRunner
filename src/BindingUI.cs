@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -42,7 +42,7 @@ namespace PointRunner {
     }
     void Message(string info,bool error=true){
        Note(info,error);
-       if(recording||picking)Overlay(info+"     F6 重试    "+FinishHint+"    F9 全停");
+       if(recording||picking)Overlay(info+"     "+CaptureLabel+" 重试    "+FinishHint+"    "+StopLabel+" 全停");
        else Flash(info);
     }
     static string Shape(int width,int height){return width+" × "+height;}
@@ -67,24 +67,26 @@ namespace PointRunner {
        string label=!bg?"旧方案会移动真实鼠标":usable?"已绑定   "+meta:t!=null?"已暂停绑定   "+meta:meta==""?"尚未绑定窗口":"等待重新绑定   "+meta;
        string tip=!bg?"要同时操作其他窗口，请把目标放回取点时的位置，再转为后台副本。":
           usable?"窗口可以移动或被遮挡。请保持页面和布局不变，运行前先试点一次。":
-          reason!=null?reason:"点「绑定窗口」，鼠标移到目标内容区后按 F6。每次打开软件都需重新绑定。";
+          reason!=null?reason:"点「绑定窗口」，鼠标移到目标内容区后按 "+CaptureLabel+"。每次打开软件都需重新绑定。";
        if(usable&&String.Equals(t.AppName,"Weixin",StringComparison.OrdinalIgnoreCase))
           tip="微信切换聊天或滚动后可能误点。先选安全位置试点，避开发送、支付等按钮。";
        Txt("TargetName").Text=label;Txt("TargetName").ToolTip=label;
+       if(!String.IsNullOrEmpty(hotProblem))tip=hotProblem+"  点击上方「快捷键」修改。";
        Txt("TargetTip").Text=tip;Txt("TargetTip").ToolTip=tip;
-       Txt("TargetTip").Foreground=reason!=null?Red:Muted;
+       Txt("TargetTip").Foreground=reason!=null||hotProblem!=""?Red:Muted;
        Btn("BindTarget").Content=!bg?"转为后台副本":t!=null?"重新绑定":"绑定窗口";
-       Btn("BindTarget").ToolTip=!bg?"用当前目标窗口换算全部旧点，旧方案会保留。":"移到目标内容区按 F6 绑定。"+FinishHint+"，F9 全停。";
+       Btn("BindTarget").ToolTip=!bg?"用当前目标窗口换算全部旧点，旧方案会保留。":"移到目标内容区按 "+CaptureLabel+" 绑定。"+FinishHint+"，"+StopLabel+" 全停。";
        Btn("BindTarget").IsEnabled=ready;
        Btn("TryOne").Visibility=bg?Visibility.Visible:Visibility.Collapsed;
-       Btn("TryOne").IsEnabled=bg&&usable&&rows.SelectedItems.Count==1;
+       Btn("TryOne").IsEnabled=bg&&usable&&rows.SelectedItems.Count==1&&h8&&h9;
        Btn("Add").IsEnabled=!bg||usable;
        Btn("Retake").IsEnabled=ready&&rows.SelectedItems.Count==1&&(!bg||usable);
        Btn("Capture").IsEnabled=ready;
-       Btn("Capture").Content=bg&&!usable?"绑定并取点":"连续取点   F6";
-       Txt("EmptyHead").Text=bg&&!usable?"先绑定窗口，再按 F6 取点":"鼠标移到目标位置，按 F6 取点";
-       Txt("EmptyLine").Text=bg&&!usable?"点「绑定窗口」，把鼠标移到要操作的内容区。":"每按一次添加一步，取点时不会点击目标。";
-       Txt("EmptyLast").Text=bg&&!usable?"第一次按 F6 绑定，随后按 F6 记录，"+FinishHint+"。":"需要让出屏幕时，点击上方「连续取点」。";
+       Btn("Capture").Content=bg&&!usable?"绑定并取点":ButtonKey("连续取点",CaptureLabel);
+       Btn("Capture").ToolTip="按 "+CaptureLabel+" 记录位置，"+FinishHint+"。";
+       Txt("EmptyHead").Text=hwnd!=IntPtr.Zero&&(!h6||!h9)?"请先解决快捷键冲突":bg&&!usable?"绑定窗口后，按 "+CaptureLabel+" 取点":"鼠标移到目标位置，按 "+CaptureLabel+" 取点";
+       Txt("EmptyLine").Text=hwnd!=IntPtr.Zero&&(!h6||!h9)?"点顶部「快捷键」，换一个可用的键再保存。":bg&&!usable?"点右上方「绑定并取点」，将鼠标移到目标窗口。":"每按一次添加一步，取点时不会点击目标。";
+       Txt("EmptyLast").Text=hwnd!=IntPtr.Zero&&(!h6||!h9)?"":bg&&!usable?"首次按键绑定，之后每按一次记录一个点。"+FinishHint+"。":"需要让出屏幕时，点击上方「连续取点」。";
     }
     void MonitorTarget(){
        if(closed)return;
@@ -110,7 +112,7 @@ namespace PointRunner {
        if(active&&(!Current.Paused||Current.Canceling))return;
        CloseIssue(warningJob);picking=true;
        w.WindowState=WindowState.Minimized;
-       Overlay((active?"重新绑定":P.Background?"绑定窗口":"转换为后台副本")+"   ·   鼠标移到目标内容区，按 F6 确认    "+FinishHint+"    F9 全停");
+       Overlay((active?"重新绑定":P.Background?"绑定窗口":"转换为后台副本")+"   ·   鼠标移到目标内容区，按 "+CaptureLabel+" 确认    "+FinishHint+"    "+StopLabel+" 全停");
     }
     static void VerifyLayout(Plan p,WindowTarget t){
        if(!p.Background||p.Steps.Count==0)return;
@@ -174,7 +176,7 @@ namespace PointRunner {
        }
        if(record){
           Capture(replace);
-          if(!replace)Overlay("已绑定 "+selected.AppName+"    ·    F6 记录点位    "+FinishHint+"    F9 全停");
+          if(!replace)Overlay("已绑定 "+selected.AppName+"    ·    "+CaptureLabel+" 记录点位    "+FinishHint+"    "+StopLabel+" 全停");
        }else{
           ShowEditor();Note(convert?"已创建后台副本，原方案已保留。请检查点位后再试点。":"已绑定 "+selected.AppName+"。请核对点位，选中一步试点。");
        }
@@ -211,7 +213,7 @@ namespace PointRunner {
           body.Children.Add(new TextBlock{Text="后台连点已暂停    #"+j.Id,Foreground=Dark,FontSize=17,FontWeight=FontWeights.Bold});
           issueText=new TextBlock{TextWrapping=TextWrapping.Wrap,Foreground=Dark,Margin=new Thickness(0,8,0,5)};
           body.Children.Add(issueText);
-          body.Children.Add(new TextBlock{Text="请核对目标。关闭此提示只停止本任务，F9 全停。",Foreground=Muted,FontSize=12});
+          body.Children.Add(new TextBlock{Text="请核对目标。关闭此提示只停止本任务，"+StopLabel+" 全停。",Foreground=Muted,FontSize=12});
           var actions=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,15,0,0),HorizontalAlignment=HorizontalAlignment.Right};
           resumeButton=new Button{Content="继续此项",Style=(Style)w.FindResource("Solid"),Width=98};
           var change=new Button{Content="重新绑定",Style=(Style)w.FindResource(typeof(Button)),Width=98,Margin=new Thickness(8,0,8,0),IsEnabled=h6};
@@ -265,11 +267,11 @@ namespace PointRunner {
     void Help(){
        modal=true;try{
           MessageBox.Show(w,
-            "1. 新建方案，点「绑定窗口」。鼠标移到目标内容区，按 F6 确认。再按 F6 逐个取点，"+FinishHint+"。旧方案请先把窗口放回原位，点「转为后台副本」后按 F6。原方案会保留。\n\n"+
-            "2. 选中一步可设左键、右键、双击、次数、间隔和等待。按住 Shift 连选几行可设局部循环。试点一次会实际发送所选的一次动作，请选择无风险的按钮观察效果。\n\n"+
-            "3. F8 开始、暂停或继续当前方案，F9 停止所有任务。后台运行时，右上角常驻小浮窗显示已发出的动作数、最近发送时间和剩余等待，不拦截鼠标。打开编辑器不暂停后台任务。可切换方案并启动其他任务，点「任务」查看和管理。同一窗口每次只发送一个完整动作，等待期间其他方案可能插入。前台模式独占，切回会暂停。窗口被遮住或移动可以继续，最小化、标题或尺寸变化会提示。关闭后需重新绑定。\n\n"+
+            "1. 新建方案，点「绑定窗口」。鼠标移到目标内容区，按 "+CaptureLabel+" 确认。再按 "+CaptureLabel+" 逐个取点，"+FinishHint+"。旧方案请先把窗口放回原位，点「转为后台副本」后按 "+CaptureLabel+"。原方案会保留。\n\n"+
+            "2. 选中一步可设左键、右键、双击、次数、间隔和等待。点「局部循环」选起止步骤和总遍数。试点一次会实际发送所选的一次动作，请选择无风险的按钮观察效果。\n\n"+
+            "3. "+RunLabel+" 开始、暂停或继续当前方案，"+StopLabel+" 停止所有任务。后台运行时，右上角常驻小浮窗显示已发出的动作数、最近发送时间和剩余等待，不拦截鼠标。打开编辑器不暂停后台任务。可切换方案并启动其他任务，点「任务」查看和管理。同一窗口每次只发送一个完整动作，等待期间其他方案可能插入。前台模式独占，切回会暂停。窗口被遮住或移动可以继续，最小化、标题或尺寸变化会提示。关闭后需重新绑定。\n\n"+
             "4. 目标程序可能忽略消息、弹出菜单或自行切换焦点。窗口不变时无法识别内部页面变化，请勿切换同一窗口的标签页或滚动内容。不要用于付款、删除等操作。蓝绿色的后台方案不会自动改用真实鼠标。\n\n"+
-            "方案保存在本机。重新启动后要重新选择窗口。更多示例见程序旁的「使用说明.txt」。",
+            "点顶部「快捷键」可以改键。方案和键位保存在本机。重新启动后要重新选择窗口。更多示例见程序旁的「使用说明.txt」。",
             "多点连点器 · 使用说明",MessageBoxButton.OK,MessageBoxImage.Information);
        }finally{modal=false;}
     }

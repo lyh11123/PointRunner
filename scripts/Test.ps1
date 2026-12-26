@@ -5,7 +5,7 @@ param([switch]$Interactive)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $build = Join-Path $root 'src\Build.ps1'
-$suites = @('EngineTests', 'PlanTests')
+$suites = @('EngineTests', 'PlanTests', 'HotkeyTests')
 if ($Interactive) {
     # BoundSmoke launches WindowTests.exe as its isolated target window.
     $suites += 'WindowTests', 'WeixinLayersTests', 'Smoke', 'BoundSmoke'

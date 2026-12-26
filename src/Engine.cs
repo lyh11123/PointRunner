@@ -363,6 +363,31 @@ namespace PointRunner
             }
         }
 
+        private static readonly Keys[] Modifiers = {
+            Keys.ControlKey, Keys.ShiftKey, Keys.Menu, Keys.LWin, Keys.RWin
+        };
+
+        private static void RequireReleased(Func<Keys, short> keyState, bool second)
+        {
+            // GetAsyncKeyState's high bit means down now. Never synthesize a key-up.
+            foreach (Keys key in Modifiers)
+                if (keyState(key) < 0)
+                    throw new InvalidOperationException((second ? "双击已发出第一次点击，第二次已取消。" : "") +
+                        "请松开 Ctrl、Alt、Shift 和 Win 键，核对目标后再启动前台方案。");
+        }
+
+        internal static void ForegroundClick(ClickStep step, Func<Keys, short> keyState,
+            Action<ClickStep, bool> position, Action<bool> sendPair)
+        {
+            RequireReleased(keyState, false);
+            for (int i = 0; i < (step.Button == 2 ? 2 : 1); i++)
+            {
+                position(step, i != 0);
+                RequireReleased(keyState, i != 0);
+                sendPair(step.Button == 1);
+            }
+        }
+
         private static class NativeMouse
         {
             // INPUT's union starts at a pointer-aligned offset on 64-bit Windows.
@@ -396,28 +421,38 @@ namespace PointRunner
             private static extern bool GetCursorPos(out Point point);
             [DllImport("user32.dll")]
             private static extern uint SendInput(uint count, Input[] inputs, int size);
+            [DllImport("user32.dll")]
+            private static extern short GetAsyncKeyState(Keys key);
 
             private static readonly int InputSize = Marshal.SizeOf(typeof(Input));
-            private static readonly Input LeftDown = new Input(0x0002), LeftUp = new Input(0x0004);
-            private static readonly Input RightDown = new Input(0x0008), RightUp = new Input(0x0010);
-            private static readonly Input[][] Actions = {
-                new[] { LeftDown, LeftUp },
-                new[] { RightDown, RightUp },
-                new[] { LeftDown, LeftUp, LeftDown, LeftUp }
-            };
+            private static readonly Input[] Left = { new Input(0x0002), new Input(0x0004) };
+            private static readonly Input[] Right = { new Input(0x0008), new Input(0x0010) };
+            private static readonly Func<Keys, short> ReadKey = GetAsyncKeyState;
+            private static readonly Action<ClickStep, bool> PositionCursor = Position;
+            private static readonly Action<bool> Press = SendPair;
 
             public static void Click(ClickStep step)
             {
+                ForegroundClick(step, ReadKey, PositionCursor, Press);
+            }
+
+            private static void Position(ClickStep step, bool second)
+            {
                 // The process is per-monitor DPI aware. Signed coordinates work on all monitors.
                 Point actual;
-                if (!SetCursorPos(step.X, step.Y) || !GetCursorPos(out actual) ||
+                if ((!second && !SetCursorPos(step.X, step.Y)) || !GetCursorPos(out actual) ||
                     actual.X != step.X || actual.Y != step.Y)
-                    throw new InvalidOperationException("无法将鼠标定位到指定坐标，请检查屏幕布局或鼠标限制。");
+                    throw new InvalidOperationException(second ? "双击已发出第一次点击，指针位置变化，第二次已取消。" :
+                        "无法将鼠标定位到指定坐标，请检查屏幕布局或鼠标限制。");
 
 #if PROBE
                 if (!Probe.InsideTestSurface(step.X,step.Y)) throw new InvalidOperationException("Target outside test form.");
 #endif
-                Input[] batch = Actions[step.Button];
+            }
+
+            private static void SendPair(bool right)
+            {
+                Input[] batch = right ? Right : Left;
                 uint sent = SendInput((uint)batch.Length, batch, InputSize);
                 if (sent == batch.Length) return;
 

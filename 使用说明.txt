@@ -1,21 +1,34 @@
-﻿PointRunner · 多点连点器 v1.1.0  |  正式版 · Stable release
+﻿PointRunner · 多点连点器 v1.2.0  |  正式版 · Stable release
 Windows  |  MIT  |  https://github.com/lyh11123/PointRunner
 
 中文使用说明
 English guide and Chinese button labels follow the Chinese instructions.
 
-请将 Windows v1.1.0 解压到独立的可写目录。升级前先退出旧版并备份
+请将 Windows v1.2.0 解压到独立的可写目录。升级前先退出旧版并备份
 plans.xml。首次打开新版前，将它复制到新版 PointRunner.exe 旁。
-从 v1.0.0 升级时请注意，现在用 F7 结束取点，F9 会停止所有任务。
+如有 hotkeys.ini，可一同复制以保留自定义快捷键。
+
+以下示例均使用默认键位。改键后请以界面显示为准。
 
 F6  绑定窗口或记录点位
 F7  结束取点并保留已录步骤，或取消选窗、重新绑定，不影响其他任务
 F8  开始、暂停或继续所选方案
 F9  紧急停止全部任务，选窗、取点、准备启动或等待时也有效
 
-下文的 F7 以编辑器底部显示的实际键位为准。F7 被占用时自动改用 Shift+F7。
-两者都被占用时，从任务栏恢复编辑器即可结束取点或取消选窗，其他任务继续。
-「停止当前」只停所选方案。「全停」相当于 F9。已发出的动作无法撤回。
+修改全局快捷键
+
+1. 结束取点，停止所有任务（含暂停项），点「快捷键」。点要修改的键位，
+   按下新键（Esc 取消录入），再点「保存并应用」。所有方案共用一组键位。
+   更改全停键后，旧键不再全停。开始前请确认当前的全停键。
+2. 可用 F1～F11，允许搭配 Ctrl、Alt、Shift。字母、主键盘数字须加 Ctrl 或 Alt。
+   不能用 Alt+F4，四个快捷键不能相同。
+3. 若新键冲突，原有可用键位继续生效。释放冲突键后重试或更换键位。
+   例如 F7 已被占用，可把「结束取点」改成 F10。程序不会自动加 Shift。
+   取点时从任务栏恢复编辑器也可结束取点或取消选窗，其他后台任务继续。
+4. 点「恢复默认」后仍需点「保存并应用」。设置存在程序旁的 hotkeys.ini。
+   文件损坏或无法读取时会出现提示，并暂用默认键。请打开「快捷键」检查。
+
+「停止当前」只停所选方案。「全部停止」停止全部任务。已发出的动作无法撤回。
 
 一、第一次运行
 
@@ -42,9 +55,11 @@ F9  紧急停止全部任务，选窗、取点、准备启动或等待时也有�
   例如次数为 3、间隔为 200、等待为 1000，程序会点三次，每次相隔
   约 0.2 秒，第三次点完再等 1 秒。
 
-要重复一段，先点首行，再按住 Shift 点末行，点「局部循环」。
-输入的是总遍数（2–999999，含第一遍）。选中组内一步即可修改遍数，
-或点「取消循环」保留步骤并解除分组。循环组不能交叠或嵌套。
+要重复一段，点任意一步，打开「局部循环」。左边选起始步骤，右边选结束
+步骤，也可选择同一步。输入执行遍数（2–999999，含第一遍），核对顺序后
+点「保存循环」。也可先点首行，按住 Shift 点末行，预选连续多行。
+选中组内一步即可修改遍数，或点「取消循环」保留步骤并解除分组。
+循环组不能交叠或嵌套。
 
 例如有四步，每步执行一次。将第 2、3 步设为局部循环 3 遍，
 每轮顺序为 1 → 2 → 3 → 2 → 3 → 2 → 3 → 4。
@@ -96,6 +111,7 @@ F9  紧急停止全部任务，选窗、取点、准备启动或等待时也有�
 「前台模式」使用固定屏幕坐标，会移动真实鼠标。要运行旧方案，先停止所有
 其他任务，将目标放回原位，再打开连点器按 F8 并确认。前台方案只能
 单独运行，切回编辑器会暂停。运行时不要切换窗口或移动鼠标。
+前台点击前若检测到 Ctrl、Alt、Shift 或 Win 仍按下，任务会停止。松开按键并核对位置后再启动。
 
 要转换，先恢复取点时的窗口位置和大小，点「转为后台副本」，将鼠标移到
 目标内容区按 F6。原方案会保留。所有旧点都要落在同一窗口内容区内。
@@ -107,8 +123,9 @@ F9  紧急停止全部任务，选窗、取点、准备启动或等待时也有�
   方案，在编辑器底部查看原因。
 • 启动时提示只读。方案文件或备份被独占或暂时无法读取，程序会保护原文件。
   解除占用或恢复读取权限后重新打开连点器。
-• 热键被占用或按钮不可用。关闭占用热键的软件，重启连点器。先关闭菜单
-  和对话框，再使用热键。试点需要绑定有效窗口，并且只选中一步。
+• 热键被占用或按钮不可用。启动和试点需要运行键、全停键均可用。取点需要
+  取点键和全停键。请释放冲突键后重试，或在「快捷键」中改键。关闭菜单和
+  对话框再用快捷键。后台试点还需绑定有效窗口，并且只选中一步。
 • 自动暂停。还原被最小化或隐藏的目标，关闭阻挡操作的对话框，恢复原页面、
   标题和内容区大小。通过「任务」选中受影响的方案。窗口已重开时点
   「重新绑定」，用 F6 选窗，核对后按 F8 继续。F7 取消重新绑定。
@@ -121,22 +138,38 @@ F9  紧急停止全部任务，选窗、取点、准备启动或等待时也有�
 
 English guide
 
-Extract Windows v1.1.0 to a separate writable folder. Before upgrading,
+Extract Windows v1.2.0 to a separate writable folder. Before upgrading,
 exit the old version and back up plans.xml. Copy it next to the new
-PointRunner.exe before the first launch. If you used v1.0.0, note that
-F7 now finishes recording and F9 stops every task.
+PointRunner.exe before the first launch. Copy hotkeys.ini if present to keep
+your custom shortcuts.
+
+Examples use the defaults. After rebinding, use the keys shown in the editor.
 
 F6  Bind a window or record a point
 F7  Finish recording and keep the steps, or cancel selection or rebinding
 F8  Start (开始), pause (暂停) or resume (继续) the selected plan
 F9  Stop all tasks, even while picking, recording, starting or waiting
 
-Where this guide says F7, use the shortcut shown at the bottom of the editor.
-If F7 is in use, PointRunner switches to Shift+F7. If both are in use, restore
-the editor from the taskbar to finish recording or cancel window selection.
-Other tasks keep running.
-停止当前 (Stop current) stops only the selected plan. 全停 (Stop all) has the
-same effect as F9. Previously sent actions cannot be recalled.
+Change global shortcuts
+
+1) Finish recording and stop all tasks, including paused ones. Open 快捷键
+   (Shortcuts). Select a binding, press a new combination (Esc cancels
+   capture) and click 保存并应用 (Save and apply).
+   All plans share these shortcuts. If you change Stop all, the old key no
+   longer stops playback. Check the current stop key before starting.
+2) F1–F11 work alone or with Ctrl, Alt and Shift. Letters and number-row digits require
+   Ctrl or Alt. Avoid Alt+F4. Each shortcut must be unique.
+3) If a new shortcut is unavailable, the current active keys keep working.
+   Free the key and retry, or choose a different one. For instance, set
+   Finish recording to F10 when F7 is busy. PointRunner never adds Shift
+   automatically. Restore the editor from the taskbar to end recording or
+   cancel window selection while other background tasks continue.
+4) Click 恢复默认 (Restore defaults), then 保存并应用 to reset. Shortcuts live
+   in hotkeys.ini beside the executable. If the file is corrupt or unreadable,
+   PointRunner warns you and temporarily uses default keys. Check 快捷键.
+
+停止当前 (Stop current) stops only the selected plan. 全部停止 (Stop all) stops
+every task. Previously sent actions cannot be recalled.
 
 1. First run
 
@@ -171,11 +204,12 @@ starts at the center so you can type the desired coordinates.
   action in that step. For example, a count of 3, interval of 200 and wait
   of 1000 gives three clicks about 0.2 seconds apart, then a 1-second wait.
 
-To repeat consecutive steps, click the first row, hold Shift and click the
-last row. Choose 局部循环 (Repeat selection). Enter 2–999999 total passes,
-including the first. Select any row in the group to change its count or use
-取消循环 (Remove loop) to keep the steps and remove the grouping. Groups cannot
-overlap or nest.
+Click any step and open 局部循环 (Group repeat). Choose 起始步骤 (First step)
+on the left and 结束步骤 (Last step) on the right. They can be the same.
+Enter 2–999999 total passes, including the first, and click 保存循环 (Save loop).
+You may also hold Shift to select a contiguous range before opening the dialog.
+Select any step in the group to change the count or use 取消循环 (Remove loop)
+to keep the steps and remove the grouping. Groups cannot overlap or nest.
 
 For example, start with four steps of one action each. Repeat steps 2 and 3
 for three passes. Each round runs 1 → 2 → 3 → 2 → 3 → 2 → 3 → 4.
@@ -243,6 +277,7 @@ pointer. A foreground plan must run alone. Stop all other tasks first.
 Restore the target's original position, bring PointRunner to the front,
 press F8 and confirm. Avoid switching windows or moving the mouse during
 the run. Reopening the editor pauses foreground playback.
+Foreground playback stops if Ctrl, Alt, Shift or the Windows key is held before a click. Release the keys and check the target before restarting.
 
 To convert, restore the original window position and size, click 转为后台副本
 (Create background copy), hover over the target's content area and press F6.
@@ -258,9 +293,10 @@ fails, press F7 to cancel and record the points in a new plan.
 • Read-only warning at startup. The plan file or its backup may be locked
   or temporarily unreadable. Release the lock or restore read access and
   reopen PointRunner.
-• Hotkey conflict or unavailable button. Close the conflicting app and
-  restart PointRunner. Dismiss menus and dialogs before using hotkeys.
-  Testing requires a valid binding and exactly one selected step.
+• Shortcut conflict or unavailable button. Playback and testing need both
+  Start/Pause and Stop all. Recording needs Record and Stop all. Free the key
+  and retry, or choose a new key in 快捷键. Dismiss menus and dialogs first.
+  Background testing needs a valid binding and exactly one selected step.
 • 已暂停 (Paused). Restore a minimized or hidden target, dismiss blocking
   dialogs and restore its page, title and content area size. Select the
   affected plan in 任务. If the target was reopened, click 重新绑定 (Rebind),
