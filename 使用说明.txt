@@ -111,6 +111,7 @@ F9  紧急停止全部任务，选窗、取点、准备启动或等待时也有�
 「前台模式」使用固定屏幕坐标，会移动真实鼠标。要运行旧方案，先停止所有
 其他任务，将目标放回原位，再打开连点器按 F8 并确认。前台方案只能
 单独运行，切回编辑器会暂停。运行时不要切换窗口或移动鼠标。
+前台点击前若检测到 Ctrl、Alt、Shift 或 Win 仍按下，任务会停止。松开按键并核对位置后再启动。
 
 要转换，先恢复取点时的窗口位置和大小，点「转为后台副本」，将鼠标移到
 目标内容区按 F6。原方案会保留。所有旧点都要落在同一窗口内容区内。
@@ -276,6 +277,7 @@ pointer. A foreground plan must run alone. Stop all other tasks first.
 Restore the target's original position, bring PointRunner to the front,
 press F8 and confirm. Avoid switching windows or moving the mouse during
 the run. Reopening the editor pauses foreground playback.
+Foreground playback stops if Ctrl, Alt, Shift or the Windows key is held before a click. Release the keys and check the target before restarting.
 
 To convert, restore the original window position and size, click 转为后台副本
 (Create background copy), hover over the target's content area and press F6.

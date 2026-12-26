@@ -52,7 +52,7 @@ Playback and Test once require both Start/Pause and Stop all. Recording requires
 2. Select A and press **F8**. Reopen the editor from the taskbar, select B and press **F8**. The upper-right overlay shows each task's progress by number. B can click while A waits.
 3. Reopen the editor. The **任务** (Tasks) button shows the task count. Use it to select A, or find A in the plan dropdown, which lists each plan's status. Press **F8** to pause A and check that B keeps running. Click **停止当前** to end A, then press **F9** to stop all remaining tasks.
 
-Running and paused plans are read-only until stopped. An error affects only the task that encountered it. Minimizing a shared target pauses both plans. Foreground plans move the physical pointer and must run alone.
+Running and paused plans are read-only until stopped. An error affects only the task that encountered it. Minimizing a shared target pauses both plans. Foreground plans move the physical pointer and must run alone. Foreground playback stops if Ctrl, Alt, Shift or the Windows key is held before a click. Release the keys and check the target before restarting.
 
 **Plans sharing a window can take turns between actions.** PointRunner sends a complete left click, right click or double-click before sending another action to that window. Another plan can click during a wait. Avoid menus, dialogs and controls that change the layout.
 
@@ -61,6 +61,8 @@ Running and paused plans are read-only until stopped. An error affects only the 
 **Repeat one action three times.** Set the action count to 3, the interval to 100 ms, and the post-step delay to 500 ms. Only the 500 ms delay applies after the third action. A double-click counts as one action.
 
 **Repeat just the middle steps.** For a plan with A, B, C and D, click any step and choose **局部循环** (Group repeat). Select B on the left and C on the right. Enter 3 total passes, including the first, then click **保存循环** (Save loop). You can also Shift-select B through C before opening the dialog. The sequence becomes `A → B C → B C → B C → D`. Multiple disjoint groups are supported. **预览顺序** (Preview) displays the sequence without sending clicks.
+
+![Choosing loop endpoints and total passes](docs/img/loop.png)
 
 ## Is it running behind another window?
 
