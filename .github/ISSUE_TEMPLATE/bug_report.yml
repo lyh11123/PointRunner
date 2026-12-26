@@ -4,9 +4,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        这里的内容公开可见。请用虚构点位和 A/B 按钮重现，删除个人路径、窗口标题和账户信息。请勿附上真实方案、聊天截图、签名密钥或敏感漏洞细节。
+        这里的内容公开可见。请用虚构点位和 A/B 按钮重现，删除个人路径、窗口标题和账户信息。请勿附上真实方案、快捷键配置文件、聊天截图、签名密钥或敏感漏洞细节。
 
-        This report is public. Use dummy positions and A/B buttons. Redact paths, window titles and account details. Keep plans, private screenshots, signing keys and sensitive vulnerability details out of the report.
+        This report is public. Use dummy positions and A/B buttons. Redact paths, window titles and account details. Keep plans, shortcut files, private screenshots, signing keys and sensitive vulnerability details out of the report.
   - type: dropdown
     id: platform
     attributes:
@@ -22,9 +22,15 @@ body:
     id: version
     attributes:
       label: 软件版本、系统版本与显示缩放 · App version, OS and display scale
-      placeholder: v1.1.0 / Windows 11 / 125%
+      placeholder: v1.2.0 / Windows 11 / 125%
     validations:
       required: true
+  - type: input
+    id: shortcuts
+    attributes:
+      label: 快捷键问题（可选） · Shortcut issues (optional)
+      description: 填写操作名称、设置的按键、界面提示及当时的任务状态。 Include the action, assigned keys, message and task state.
+      placeholder: 结束取点 / F7 / 按键被占用 / 两项后台任务运行中
   - type: textarea
     id: steps
     attributes:
