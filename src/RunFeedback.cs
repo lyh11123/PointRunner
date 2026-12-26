@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
@@ -136,13 +136,13 @@ namespace PointRunner {
        if(j.Paused){
           bool rebind=picking&&j==Current;
           string reason=rebind?"等待重新绑定":j.PauseCause??"手动暂停";
-          string hint=rebind?"F6 确认":j.Issue!=null?"请检查目标":
-             wait.Length>0?"剩余 "+wait:j==Current?"F8 继续":"已暂停";
+          string hint=rebind?CaptureLabel+" 确认":j.Issue!=null?"请检查目标":
+             wait.Length>0?"剩余 "+wait:j==Current?RunLabel+" 继续":"已暂停";
           Present("已暂停"+id,OnHold,reason,hint,data);
        }else if(j.Worker==null||j.Starter.IsEnabled){
-          Present((data.Sent==0?"准备开始":"准备继续")+id,Live,count,"F9 全停",data);
+          Present((data.Sent==0?"准备开始":"准备继续")+id,Live,count,StopLabel+" 全停",data);
        }else {
-          Present("运行中"+id,Live,count,wait.Length>0?"等待 "+wait:j==Current?"F8 暂停":"F9 全停",data);
+          Present("运行中"+id,Live,count,wait.Length>0?"等待 "+wait:j==Current?RunLabel+" 暂停":StopLabel+" 全停",data);
        }
     }
     void EndFeedback(RunSnapshot info,string result,bool once,int taskId){

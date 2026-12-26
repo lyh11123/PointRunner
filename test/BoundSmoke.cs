@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -103,22 +103,16 @@ class BoundSmoke {
     u.library.Items.Add(new NamedPlan{Title="第二个窗口",Data=new Plan{Background=true}});
     SelectPlan(1);
     Assert(u.engine==null&&Get<Button>("BindTarget").IsEnabled,"idle plan can bind while the first task runs");
-    var attempts=new List<uint>();
-    u.ConfigureCaptureKey(mod=>{attempts.Add(mod);return mod==0x4004;});
-    Assert(attempts.SequenceEqual(new uint[]{0x4000,0x4004})&&Get<TextBlock>("FinishKey").Text=="Shift+F7",
-           "F7 conflict selects Shift+F7 with repeat protection");
+    Assert(!Get<Button>("Shortcuts").IsEnabled,"never change emergency key during playback");
     Click("BindTarget");Spin(70);
     Assert(u.w.WindowState==WindowState.Minimized,"picker opens while the first task runs");
     Key(4);Spin(100);
-    Assert(u.w.WindowState!=WindowState.Minimized&&u.P.ClientWidth==0,"fallback cancels just the picker");
-    u.ConfigureCaptureKey(mod=>false);
+    Assert(u.w.WindowState!=WindowState.Minimized&&u.P.ClientWidth==0,"finish cancels just the picker");
     Click("BindTarget");Spin(70);
-    Assert(u.w.WindowState==WindowState.Minimized&&Get<TextBlock>("FinishKey").Text=="任务栏","picker available without a free finish key");
     long sent=a.Snapshot.Sent;
     OpenEditor();
     Await(()=>a.Snapshot.Sent>sent&&u.P.ClientWidth==0,"taskbar exits picker without interrupting running tasks");
-    u.ConfigureCaptureKey(mod=>true);
-    Assert(Get<TextBlock>("FinishKey").Text=="F7","F7 preferred when free");
+    Assert(Get<TextBlock>("FinishKey").Text=="F7","F7 default");
     Click("BindTarget");Spin(70);Key(1);Key(1);Key(4);Spin(100);
     Assert(u.w.WindowState!=WindowState.Minimized&&u.P.Steps.Count==1,"F7 ends capture and keeps the new step");
     Get<TextBox>("CoordX").Text="70";Get<TextBox>("CoordY").Text="38";
@@ -135,6 +129,7 @@ class BoundSmoke {
     OpenEditor();
     Await(()=>Get<Button>("Tasks").IsEnabled&&StatusText().Contains("#1")&&StatusText().Contains("#2"),
        "status shows both task IDs while editing");
+    Assert(Get<TextBlock>("TaskState").Text.Contains("运行中"),"task badge reflects the live worker");
     Screen("parallel",u.w);Screen("parallel-status",Status());
     Key(2);
     Await(()=>b.IsPaused&&!a.IsPaused,"F8 pauses only the selected plan");
@@ -271,12 +266,52 @@ class BoundSmoke {
     Spin(4250);Assert(Status()==null,"summary disappears after four seconds");
     OpenEditor();
  }
+ static void CheckShortcutDialog(){
+    Exception error=null; bool seen=false;
+    var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(120)};
+    timer.Tick+=(o,e)=>{
+       timer.Stop();
+       var dialog=VisibleWindow("快捷键设置");
+       try{
+          Assert(dialog!=null,"shortcut settings opened");
+          Screen("hotkeys",dialog);
+          Action<string> press=n=>((Button)dialog.FindName(n)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+          press("Edit4");Key(1);
+          Assert(((TextBlock)dialog.FindName("ShortcutMessage")).Foreground.ToString()=="#FFAD2336",
+              "duplicate is explained in the dialog");
+          press("Edit1");Key(4);
+          press("SaveKeys");
+          Assert(!dialog.IsVisible,"swapping two active shortcuts succeeds");
+          seen=true;
+       }catch(Exception ex){error=ex;if(dialog!=null)dialog.Close();}
+    };
+    timer.Start();Click("Shortcuts");timer.Stop();
+    if(error!=null)throw error;
+    Assert(seen&&Get<TextBlock>("FinishKey").Text=="F6"&&Get<TextBlock>("EmptyHead").Text.Contains("F7")&&
+       u.P.Steps.Count==0&&u.engine==null,"recorded keystrokes only change shortcuts and refresh the empty state");
+    var custom=new[]{"","Ctrl+Shift+K","Ctrl+Alt+F11","Ctrl+Shift+S","F10"};
+    Assert(u.ApplyShortcuts(custom)==null&&Get<Button>("StopAll").ToolTip.ToString().Contains("Ctrl+Shift+S")
+       &&Get<TextBlock>("FinishKey").Text=="F10","custom stop replaces F9 and buttons refresh");
+    Screen("custom-keys",u.w);
+    Click("BindTarget");Spin(80);
+    Key(3);Spin(60);
+    Assert(u.w.WindowState==WindowState.Minimized,"old stop registration is ignored after replacement");
+    Key(7);Spin(80);
+    Assert(u.w.WindowState!=WindowState.Minimized,"replacement stop exits picker");
+    Assert(u.ApplyShortcuts(Hotkeys.Defaults)==null,"restore defaults");
+ }
  static void Run(string location){
     string[] data=client.StandardOutput.ReadLine().Split(' ');
     IntPtr root=new IntPtr(Int64.Parse(data[0]));
     var pt=new System.Drawing.Point(Int32.Parse(data[1]),Int32.Parse(data[2]));
     var record=pt;
     var app=new Application(){ShutdownMode=ShutdownMode.OnExplicitShutdown};
+    u=new MainApp(location,true);
+    u.picker=()=>WindowTarget.PickAt(pt,root);
+    u.w.ShowActivated=false;u.w.ShowInTaskbar=false;u.w.Show();Spin(100);
+    Assert(Get<Button>("Shortcuts")!=null,"shortcut settings visible in editor");
+    CheckShortcutDialog();
+    u.w.Close();
     u=new MainApp(location,true);
     u.picker=()=>WindowTarget.PickAt(pt,root);
     u.capturePosition=t=>t.CaptureAt(record);
@@ -380,6 +415,7 @@ class BoundSmoke {
         if(u!=null)u.w.Close();
         if(!client.HasExited)client.StandardInput.Close();
         client.WaitForExit(2500);
+        if(File.Exists(location+".hotkeys.ini"))File.Delete(location+".hotkeys.ini");
         if(File.Exists(location))File.Delete(location);
         if(File.Exists(location+".bak"))File.Delete(location+".bak");
       }

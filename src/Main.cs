@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -54,9 +54,10 @@ namespace PointRunner {
     volatile bool closed;
     bool quiet, dirty, modal, invalid, badRounds;
     bool recording; int recapture=-1, recorded;
-    bool h6,h8,h9;
-    string finishKey="F7";
-    string FinishHint { get { return finishKey=="任务栏"?"从任务栏返回":"按 "+finishKey+" 返回"; } }
+    bool h6 {get{return shortcuts!=null&&shortcuts.Active(1);}}
+    bool h8 {get{return shortcuts!=null&&shortcuts.Active(2);}}
+    bool h9 {get{return shortcuts!=null&&shortcuts.Active(3);}}
+    string FinishHint {get{return FinishLabel=="任务栏"?"从任务栏返回":"按 "+FinishLabel+" 返回";}}
     Window hud; TextBlock hudText;
     DispatcherTimer saveTimer=new DispatcherTimer();
     static readonly Brush Muted=Paint("#536678"), Dark=Paint("#1B2D40"), Teal=Paint("#086E64"), Red=Paint("#AD2336");
@@ -64,7 +65,6 @@ namespace PointRunner {
     static Brush Paint(string s){var b=(SolidColorBrush)new BrushConverter().ConvertFromString(s);b.Freeze();return b;}
     string hotProblem="";
     internal IntPtr hwnd;
-    int[] hotcodes={0x75,0x77,0x78,0x76};
     [DllImport("user32.dll")]static extern bool RegisterHotKey(IntPtr hWnd,int id,uint mod,uint key);
     [DllImport("user32.dll")]static extern bool UnregisterHotKey(IntPtr hWnd,int id);
     [DllImport("user32.dll")]static extern int GetWindowLong(IntPtr h,int index);
@@ -112,6 +112,7 @@ namespace PointRunner {
        Bind("Add",()=>AddPoint(true));Bind("Capture",()=>Capture(false));Bind("Retake",()=>Capture(true));
        Bind("Group",SetGroup);Bind("Ungroup",Ungroup);
        Bind("Up",()=>Move(-1));Bind("Down",()=>Move(1));Bind("Dup",Duplicate);Bind("Remove",Remove);
+       Bind("Shortcuts",EditShortcuts);
        SetupTargets();Bind("Go",Toggle);Bind("Stop",Stop);Bind("StopAll",StopAll);Bind("Tasks",TaskMenu);
        saveTimer.Interval=TimeSpan.FromMilliseconds(350);
        saveTimer.Tick+=(o,e)=>Save();
@@ -119,8 +120,10 @@ namespace PointRunner {
           if(library.SaveBlockReason!=null)return;
           hwnd=new WindowInteropHelper(w).Handle;
           HwndSource.FromHwnd(hwnd).AddHook(Hook);
-          if(testing){h6=h8=h9=true;ConfigureCaptureKey(mod=>true);}else Register();
-          UpdateTarget();
+          shortcuts=new Hotkeys(testing?path+".hotkeys.ini":Path.Combine(Path.GetDirectoryName(path),"hotkeys.ini"),
+             (id,mods,code)=>testing||RegisterHotKey(hwnd,id,mods,code),
+             id=>{if(!testing)UnregisterHotKey(hwnd,id);});
+          SyncShortcuts();
        };
        w.StateChanged+=(o,e)=>{
          if(w.WindowState==WindowState.Minimized || closed)return;
@@ -133,7 +136,7 @@ namespace PointRunner {
        w.Closing+=(o,e)=>{
          closed=true;ShutdownJobs();EndTargets();saveTimer.Stop();
          if(hud!=null)hud.Close();
-         if(!testing && hwnd!=IntPtr.Zero)for(int i=1;i<=hotcodes.Length;i++)UnregisterHotKey(hwnd,i);
+         if(shortcuts!=null)shortcuts.Dispose();
          Save();
        };
        SelectPlan(library.Selected);
@@ -146,28 +149,14 @@ namespace PointRunner {
        else Note(P.Background?"就绪  ·  先绑定窗口，选好点位后可试点一次。":"原方案已保留。点「转为后台副本」或新建方案即可使用后台模式。");
     }
     void Bind(string key,Action code){Btn(key).Click+=(o,e)=>{if(!modal)code();};}
-    internal void ConfigureCaptureKey(Func<uint,bool> register){
-       const uint noRepeat=0x4000, shift=0x0004;
-       finishKey=register(noRepeat)?"F7":register(noRepeat|shift)?"Shift+F7":"任务栏";
-       Txt("FinishKey").Text=finishKey;
-       Btn("Capture").ToolTip="收起窗口后，每按一次 F6 记录一个点，"+FinishHint+"。";
-    }
-    void Register(){
-       h6=RegisterHotKey(hwnd,1,0x4000,(uint)hotcodes[0]);
-       h8=RegisterHotKey(hwnd,2,0x4000,(uint)hotcodes[1]);
-       h9=RegisterHotKey(hwnd,3,0x4000,(uint)hotcodes[2]);
-       ConfigureCaptureKey(mods=>RegisterHotKey(hwnd,4,mods,(uint)hotcodes[3]));
-       if(!h6||!h8||!h9){
-          hotProblem="热键已被占用："+(!h6?" F6":"")+(!h8?" F8":"")+(!h9?" F9":"")+"。请关闭冲突软件后重新打开。";
-          Note(hotProblem,true); Btn("Capture").IsEnabled=h6&&h9;
-          Btn("Retake").IsEnabled=h6&&h9&&rows.SelectedItems.Count==1;
-       }
-    }
     IntPtr Hook(IntPtr wnd,int m,IntPtr a,IntPtr b,ref bool handled){
        if(closed)return IntPtr.Zero;
        if(m==0x312){
           handled=true;
-          if(!modal||a.ToInt32()==3)OnKey(a.ToInt32());
+          int action=shortcuts==null?0:shortcuts.ActionFor(a.ToInt32());
+          if(action==0)return IntPtr.Zero;
+          if(shortcutInput!=null)shortcutInput(shortcuts[action]);
+          else if(!modal||action==3)OnKey(action);
        } else if(m==0x8000+624) {
           handled=true;
           if(!closed && !modal)ShowEditor();
@@ -179,7 +168,7 @@ namespace PointRunner {
        if(key==4){ExitCapture();return;}
        if(picking){if(key==1)PickNow();return;}
        if(key==2 && !recording)Toggle();
-       if(key==1 && !active)AddPoint(false);
+       if(key==1 && !active && h9)AddPoint(false);
     }
     void Note(string s,bool issue=false){
 
@@ -252,15 +241,16 @@ namespace PointRunner {
     }
     void Tips(){
        int l,r;bool g=Range(out l,out r);
-       string msg="按住 Shift 选择连续步骤，再点「局部循环」设置重复次数。";
-       if(!g&&rows.SelectedItems.Count>0)msg="请选择相邻的步骤。点击第一行，再按住 Shift 点最后一行。";
+       string msg="选中一步，点「局部循环」选择起止步骤和总遍数。";
+       if(!g&&rows.SelectedItems.Count>0)msg="请选择相邻步骤，或只选一步再点「局部循环」。";
        else if(g && P.Steps[l].Group>0 && P.Steps[l].Group==P.Steps[r].Group){
           int id=P.Steps[l].Group;
           while(l>0&&P.Steps[l-1].Group==id)l--;
           while(r+1<lines.Count&&P.Steps[r+1].Group==id)r++;
           msg="第 "+(l+1)+" 至 "+(r+1)+" 步为一组，共执行 "+P.Steps[l].Repeat+" 遍。选中组内一步即可修改循环。";
        } else if(g&&l!=r)msg="已选第 "+(l+1)+" 至 "+(r+1)+" 步。点击「局部循环」设置整段执行次数。";
-       else if(g)msg="同一点执行多次才使用点击间隔。最后一次完成后，只等待本步设定的时长。";
+       else if(g&&P.Steps[l].Count>1)msg="最后一次点击后只等待「完成后等待」设置的时长。";
+       else if(g)msg="单次点击只使用「完成后等待」。需要重复一段时，点「局部循环」选择范围。";
        Txt("Tip").Foreground=invalid?Red:Muted;
        Txt("Tip").Text=invalid?"请修正标红的值。次数 1–999999，间隔 1–3600000，等待 0–3600000 毫秒。":msg;
     }
@@ -333,7 +323,7 @@ namespace PointRunner {
        if(recording){
           recorded++;
           if(recapture>=0){EndCapture();Note(msg+"   已更新");}
-          else Overlay("已记录 "+recorded+" 个点   ·   "+msg+"      F6 继续    "+FinishHint+"    F9 全停");
+          else Overlay("已记录 "+recorded+" 个点   ·   "+msg+"      "+CaptureLabel+" 继续    "+FinishHint+"    "+StopLabel+" 全停");
        }
        if(manual){Box("CoordX").Focus();Box("CoordX").SelectAll();}
     }
@@ -353,20 +343,6 @@ namespace PointRunner {
        int a,b;if(!Ready()||!Range(out a,out b))return;
        if(b>a && !Confirm("确定删除第 "+(a+1)+" 至第 "+(b+1)+" 步？"))return;
        Plans.Remove(P,a,b);ChangeRows(a,a,"已删除选中的步骤。");
-    }
-    void SetGroup(){
-       int a,b;if(!Ready()|| !Range(out a,out b))return;
-       int id=P.Steps[a].Group;
-       if(id>0 && P.Steps[b].Group==id) {
-          while(a>0 && P.Steps[a-1].Group==id)a--;
-          while(b+1<lines.Count && P.Steps[b+1].Group==id)b++;
-       }
-       string v=Ask("局部循环","第 "+(a+1)+" 至 "+(b+1)+" 步一共执行几遍？（含第一遍）",
-          (id>0?P.Steps[a].Repeat:3).ToString(),true);
-       if(v==null)return;
-       string error=Plans.SetGroup(P,a,b,Int32.Parse(v));
-       if(error!=null){Note(error,true);return;}
-       ChangeRows(a,b,"已设置局部循环，共执行 "+v+" 遍。");
     }
     void Ungroup(){
        int a,b;if(!Ready()||!Range(out a,out b))return;
@@ -484,7 +460,7 @@ namespace PointRunner {
        if(P.Background&&TargetStatus(SelectedTarget)!=null){captureAfterBind=true;retakeAfterBind=replace;StartPicker();return;}
        recording=true;recorded=0;recapture=replace?rows.SelectedIndex:-1;
        w.WindowState=WindowState.Minimized;
-       Overlay(replace?"重取第 "+(recapture+1)+" 步   ·   移动鼠标后按 F6    "+FinishHint+"    F9 全停":"连续取点   ·   F6 记录当前位置    "+FinishHint+"    F9 全停");
+       Overlay(replace?"重取第 "+(recapture+1)+" 步   ·   移动鼠标后按 "+CaptureLabel+"    "+FinishHint+"    "+StopLabel+" 全停":"连续取点   ·   "+CaptureLabel+" 记录当前位置    "+FinishHint+"    "+StopLabel+" 全停");
     }
     void ExitCapture(){
        if(recording){EndCapture();return;}
@@ -502,7 +478,7 @@ namespace PointRunner {
        if(closed || w.WindowState!=WindowState.Minimized)return;
        noticeTimer.Stop();
        if(hud==null){
-          hudText=new TextBlock{FontFamily=w.FontFamily,FontSize=13,Foreground=Brushes.White,TextAlignment=TextAlignment.Center};
+          hudText=new TextBlock{FontFamily=w.FontFamily,FontSize=14,Foreground=Brushes.White,TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center};
           var bd=new Border{Background=Paint("#F0193139"),Padding=new Thickness(16,10,16,10),CornerRadius=new CornerRadius(8),Child=hudText};
           hud=new Window{WindowStyle=WindowStyle.None,ShowInTaskbar=false,ShowActivated=false,Topmost=true,AllowsTransparency=true,
              IsHitTestVisible=false,ResizeMode=ResizeMode.NoResize,Background=Brushes.Transparent,SizeToContent=SizeToContent.WidthAndHeight,Content=bd};
@@ -514,7 +490,7 @@ namespace PointRunner {
        }
        hudText.Text=message;
        var work=SystemParameters.WorkArea;
-       hud.Top=work.Top+14;
+       hud.Top=work.Top+14;hudText.MaxWidth=Math.Max(180,work.Width-64);
        hudText.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
        hud.Left=Math.Max(work.Left,work.Left+(work.Width-hudText.DesiredSize.Width-32)/2);
        if(!hud.IsVisible)hud.Show();
