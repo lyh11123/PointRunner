@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('App', 'EngineTests', 'PlanTests', 'WindowTests', 'WeixinLayersTests', 'Smoke', 'BoundSmoke')]
+    [ValidateSet('App', 'EngineTests', 'PlanTests', 'HotkeyTests', 'WindowTests', 'WeixinLayersTests', 'Smoke', 'BoundSmoke')]
     [string]$Target = 'App'
 )
 
@@ -23,7 +23,10 @@ $sources = @('src\Engine.cs')
 if ($Target -in 'App', 'PlanTests', 'Smoke', 'BoundSmoke') {
     $sources += 'src\Plans.cs'
 }
-if ($Target -notin 'EngineTests', 'PlanTests') {
+if ($Target -in 'App', 'HotkeyTests', 'Smoke', 'BoundSmoke') {
+    $sources += 'src\Hotkeys.cs'
+}
+if ($Target -notin 'EngineTests', 'PlanTests', 'HotkeyTests') {
     $options += '/win32manifest:src\app.manifest'
     $sources += 'src\WindowTarget.cs'
 }
@@ -34,6 +37,7 @@ if ($Target -in 'App', 'Smoke', 'BoundSmoke') {
         '/resource:src\Window.xaml,Main.xaml'
     )
     $sources += 'src\Main.cs', 'src\BindingUI.cs', 'src\RunFeedback.cs', 'src\Tasks.cs'
+    $sources += 'src\ShortcutUI.cs', 'src\LoopDialog.cs'
 }
 
 if ($Target -eq 'App') {
