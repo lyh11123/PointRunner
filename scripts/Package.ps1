@@ -35,7 +35,7 @@ try {
         if ($entry -like '*.md') {
             # Source files stay on GitHub. Link to this tag, not the moving default branch.
             $body = [IO.File]::ReadAllText($path)
-            $body = [regex]::Replace($body, '\]\(((?:src|test|docs|scripts|android|\.github)/[^)]+)\)', ('](' + $sourceRoot + '$1)'))
+            $body = [regex]::Replace($body, '\]\(((?:src|test|docs|scripts|android|linux|\.github)/[^)]+)\)', ('](' + $sourceRoot + '$1)'))
             $body = $body.Replace('![','[')
             $mobile = $sourceRoot + 'android/'
             $body = [regex]::Replace($body, '<img alt="([^"]+)" src="android/([^"]+)"[^>]*>', ('[$1](' + $mobile + '$2)'))

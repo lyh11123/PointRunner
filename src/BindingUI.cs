@@ -125,15 +125,6 @@ namespace PointRunner {
        for(int i=0;i<p.Steps.Count;i++)if(!t.Contains(p.Steps[i].X,p.Steps[i].Y))
           throw new InvalidOperationException("第 "+(i+1)+" 步超出窗口内容区，请修正坐标或重新取点。");
     }
-    string UniqueTitle(string suffix){
-       var title=library.Items[library.Selected].Title;
-       string extra=suffix;
-       for(int i=2;;i++){
-          string candidate=title.Substring(0,Math.Min(32-extra.Length,title.Length)).TrimEnd()+extra;
-          if(!library.Items.Any(item=>String.Equals(item.Title,candidate,StringComparison.OrdinalIgnoreCase)))return candidate;
-          extra=suffix+" "+i;
-       }
-    }
     static void SetTargetInfo(Plan p,WindowTarget t){
        p.Background=true;p.TargetApp=t.AppName;p.ClientWidth=t.Width;p.ClientHeight=t.Height;
     }
@@ -164,7 +155,7 @@ namespace PointRunner {
        SetTargetInfo(bound,selected);
        sessions[bound]=selected;
        if(convert){
-          var name=UniqueTitle(" · 后台");
+          var name=library.BackgroundCopyTitle();
           library.Items.Add(new NamedPlan{Title=name,Data=bound});
           SelectPlan(library.Items.Count-1);
        }

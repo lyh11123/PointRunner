@@ -8,6 +8,7 @@ PointRunner 按你设定的顺序和间隔自动点击。Windows 版支持**多�
 
 | 平台 | 直接下载 | 系统与使用条件 |
 | --- | --- | --- |
+| Linux | **[X11 预览版 · 启动和测试](linux/README.md)** | Python 3、Tk 和 python-xlib。绑定一个 Linux X11 窗口，不移动鼠标。 |
 | Windows | **[v1.2.0 正式版 · 免安装 ZIP](https://github.com/lyh11123/PointRunner/releases/download/v1.2.0/PointRunner-v1.2.0-windows.zip)** | 64 位 Windows 10 / 11，.NET Framework 4.8 或更高的 4.x 版本。简体中文界面。 |
 | Android | **[0.1.0 预览版 · 签名 APK](https://github.com/lyh11123/PointRunner/releases/download/v1.2.0/PointRunner-android-v0.1.0.apk)** | Android 8.0 起，简体中文和英语。需手动开启无障碍服务，仅前台点按，可能打断手动触摸。 |
 
@@ -100,13 +101,13 @@ PointRunner 按你设定的顺序和间隔自动点击。Windows 版支持**多�
 
 ## 平台计划
 
-同一发布页提供 Windows 正式版和安卓预览版，两个平台各自编号。Linux 仍在调研，暂无可用包。具体测试场景见[路线图](docs/ROADMAP.md)。
+[Linux 预览版](linux/README.md) 可从这份源码启动。Windows 正式版和安卓预览版在同一发布页提供，版本号独立。具体测试场景见[路线图](docs/ROADMAP.md)。
 
 | 平台 | 下一步 |
 | --- | --- |
 | Windows | 把窗口移到缩放比例不同的显示器上，测试点击能否落在原控件上。 |
 | Android | 用不同品牌、屏幕密度和系统版本的实体手机验证悬浮条、手势取消和熄屏停止。后续评估多套方案。 |
-| Linux | 分别评估 X11 和 Wayland 下的前台操作。X11 测试 [XTEST](https://www.x.org/releases/current/doc/libXtst/xtestlib.html)，Wayland 测试通过 [RemoteDesktop](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html) 申请指针控制、通过 [GlobalShortcuts](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html) 绑定停止键。 |
+| Linux | 继续验证不同 X11 程序对合成事件的支持。原生 Wayland 需要单独授权，本预览版暂不支持。 |
 
 历史归档可下载[旧版完整项目包 v1.0.0](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/PointRunner-bundle-v1.0.0.zip)（[校验值](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/SHA256SUMS.txt) · [目录与复核步骤](docs/BUNDLE.md)），包含 Windows v1.0.0、Android 预览版、A/B 测试页和两端源码。
 

@@ -49,9 +49,9 @@ The [Android preview](../android/TESTING.md) passed virtual machine tests. Next,
 
 ## 4 · Linux 桌面原型 / Linux desktop prototypes
 
-分别评估两种桌面会话下的前台操作。Windows 后台窗口消息模式不在本阶段范围内。
+[X11 预览版](../linux/README.md) 通过定向合成事件操作单个窗口，F9 全停。后续优先验证更多窗口管理器、不同缩放比例与控件重建。全局前台输入与原生 Wayland 仍处于调研阶段。
 
-Evaluate foreground input separately for each session type. Windows-style background window messages are outside this stage.
+The [X11 preview](../linux/README.md#english) targets a single window with synthetic events and supports F9 stop. Next, test more window managers, display scales and recreated controls. Global foreground input and native Wayland support remain research items.
 
 | 会话 / Session | 验收目标 | Acceptance criteria |
 | --- | --- | --- |

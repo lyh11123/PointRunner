@@ -19,6 +19,23 @@ namespace PointRunner
         public int Selected = 0;
         // Session only. An unreadable file may contain newer plans than the fallback.
         internal string SaveBlockReason { get; set; }
+
+        internal string BackgroundCopyTitle()
+        {
+            const string suffix = " · 后台";
+            string title = Items[Selected].Title;
+            string extra = suffix;
+            for (int i = 2; ; i++)
+            {
+                int length = Math.Min(32 - extra.Length, title.Length);
+                // An unpaired UTF-16 surrogate would prevent saving the whole XML library.
+                if (length > 0 && Char.IsHighSurrogate(title[length - 1])) length--;
+                string candidate = title.Substring(0, length).TrimEnd() + extra;
+                if (!Items.Exists(item => String.Equals(item.Title, candidate, StringComparison.OrdinalIgnoreCase)))
+                    return candidate;
+                extra = suffix + " " + i;
+            }
+        }
     }
 
     public static class Plans
