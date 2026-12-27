@@ -1,0 +1,36 @@
+name: Linux X11 预览版 · Test and verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: 检出源码 · Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 安装依赖 · Install X11 dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-xlib python3-tk xvfb xauth
+      - name: 隔离显示测试 · Test on a private display
+        run: env -u WAYLAND_DISPLAY XDG_SESSION_TYPE=x11 xvfb-run -a /usr/bin/python3 -B -m unittest discover -s linux -v
+      - name: 打包与解压校验 · Build, verify and unpack
+        run: |
+          /usr/bin/python3 -B linux/package.py
+          /usr/bin/python3 -B linux/package.py --verify
+          name=PointRunner-linux-v0.1.0-preview.1
+          (cd bin && sha256sum -c "$name.tar.gz.sha256")
+          scratch=$(mktemp -d)
+          tar -xzf "bin/$name.tar.gz" -C "$scratch"
+          for src in linux/pointrunner.py linux/sequence.py linux/x11.py linux/README.md LICENSE THIRD_PARTY_NOTICES.md; do
+            cmp "$src" "$scratch/$name/$(basename "$src")"
+          done

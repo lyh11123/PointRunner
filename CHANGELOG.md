@@ -1,5 +1,12 @@
 # 更新记录 · Changelog
 
+## 未发布 / Unreleased
+
+- Linux X11 预览版支持单窗口取点、顺序与间隔、整套循环、无点击预览、暂停、继续和 F9 全停。详见 [Linux 使用说明](linux/README.md)。
+- 修复 Windows 创建后台副本时可能截断表情字符、导致方案库保存失败的问题。打包时转换 Linux 文档链接。
+- The [Linux X11 preview](linux/README.md#english) binds one window and supports picking, ordering, delays, rounds, dry runs, pause, resume and F9 stop.
+- Windows background copy names now preserve valid Unicode when shortened. The Windows archive links to the Linux guide at the packaged revision.
+
 ## Windows v1.2.0 · 2026-12-27 · 正式版 / Stable release
 
 [Windows ZIP](https://github.com/lyh11123/PointRunner/releases/download/v1.2.0/PointRunner-v1.2.0-windows.zip) · [Android 0.1.0 APK](https://github.com/lyh11123/PointRunner/releases/download/v1.2.0/PointRunner-android-v0.1.0.apk) · [SHA-256](https://github.com/lyh11123/PointRunner/releases/download/v1.2.0/SHA256SUMS.txt) · [校验方法 / Verification](docs/RELEASE.md)

@@ -8,6 +8,7 @@ PointRunner automates clicks in the order and at the intervals you choose. On Wi
 
 | Platform | Direct download | Requirements |
 | --- | --- | --- |
+| Linux | **[X11 preview · Run and test](linux/README.md#english)** | Python 3, Tk and python-xlib. Binds to one Linux X11 window and leaves your pointer in place. |
 | Windows | **[v1.2.0 stable · portable ZIP](https://github.com/lyh11123/PointRunner/releases/download/v1.2.0/PointRunner-v1.2.0-windows.zip)** | 64-bit Windows 10 / 11 with .NET Framework 4.8 or a later 4.x release. Simplified Chinese interface. |
 | Android | **[0.1.0 preview · signed APK](https://github.com/lyh11123/PointRunner/releases/download/v1.2.0/PointRunner-android-v0.1.0.apk)** | Android 8.0+. English and Simplified Chinese. Enable the accessibility service manually. Foreground taps can interrupt manual touches. |
 
@@ -100,13 +101,13 @@ The app has no Internet permission and does not read chat text. Switching apps s
 
 ## Roadmap
 
-The Windows stable build and Android preview share a download page and have separate version numbers. Linux support is under investigation. No Linux package is available yet. See the [full roadmap](docs/ROADMAP.md) for test scenarios.
+The [Linux preview](linux/README.md#english) runs from this source tree. The Windows stable build and Android preview share a release page and have separate versions. See the [roadmap](docs/ROADMAP.md) for test scenarios.
 
 | Platform | Next steps |
 | --- | --- |
 | Windows | Test whether clicks still reach the same control after moving a window between displays with different scale factors. |
 | Android | Verify gestures, overlays, cancellation and screen-off behavior on physical phones across different vendors, densities and OS versions. Evaluate multiple saved plans. |
-| Linux | Evaluate foreground input on X11 with [XTEST](https://www.x.org/releases/current/doc/libXtst/xtestlib.html). On Wayland, test permission to control the pointer through [RemoteDesktop](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.RemoteDesktop.html) and bind a stop key through [GlobalShortcuts](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html). |
+| Linux | Test more X11 clients that accept synthetic events. Native Wayland input needs separate permissions and is outside this preview. |
 
 The [archived project bundle v1.0.0](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/PointRunner-bundle-v1.0.0.zip) ([checksum](https://github.com/lyh11123/PointRunner/releases/download/bundle-v1.0.0/SHA256SUMS.txt) · [contents and verification](docs/BUNDLE.md)) includes Windows v1.0.0, the Android preview, an A/B test app and both source trees.
 

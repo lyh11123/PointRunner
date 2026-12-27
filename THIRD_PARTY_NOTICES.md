@@ -19,6 +19,15 @@ The review covers the released C#, XAML, manifest, icon generator, tests, build 
 | [actions/checkout v7.0.1](https://github.com/actions/checkout/tree/3d3c42e5aac5ba805825da76410c181273ba90b1) · GitHub, Inc. and contributors | [Windows CI](.github/workflows/windows.yml) 固定引用上游提交，以只读权限检出源码。 The CI workflow invokes a pinned upstream action with read-only repository access. | [MIT · Copyright (c) 2018 GitHub, Inc. and contributors](https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/LICENSE). 仅 CI 使用，未复制或打包该 Action。 Used in CI only. Its source and binaries are not bundled. |
 | [GitHub MIT 模板 / MIT template](https://api.github.com/licenses/mit) · [原文 / source](https://github.com/github/choosealicense.com/blob/gh-pages/_licenses/mit.txt) | [LICENSE](LICENSE) 使用标准许可文本并填写项目年份与署名。 The license uses the standard text with the project year and attribution. | [MIT](https://opensource.org/license/mit) 许可原文随发行包提供。 The distribution includes the full license. |
 
+## Linux 运行与测试 / Linux runtime and tests
+
+Linux 预览包不捆绑下列依赖。用户通过系统包管理器安装，许可文件由各软件包提供。
+Install these dependencies with your distribution's package manager. Their licenses ship with those packages. The preview archive contains no dependency binaries or third-party library source.
+
+- [Python and tkinter](https://docs.python.org/3/library/tkinter.html) · Python Software Foundation, [PSF license](https://docs.python.org/3/license.html). [Tcl/Tk](https://www.tcl-lang.org/software/tcltk/license.html) supplies the GUI.
+- [Python Xlib](https://github.com/python-xlib/python-xlib) · Peter Liljenberg and contributors, [LGPL-2.1-or-later](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html). 窗口定位、事件发送与快捷键 / Window selection, event delivery and shortcuts.
+- [XSendEvent](https://manpages.debian.org/bookworm/libx11-doc/XSendEvent.3.en.html), [XGrabKey](https://manpages.debian.org/bookworm/libx11-doc/XGrabKey.3.en.html) · X.Org API references. [Xvfb](https://www.x.org/archive/X11R7.7/doc/man/man1/Xvfb.1.xhtml) 与 XTEST 仅用于隔离测试 / isolated tests only.
+
 ## 图标、示例与产品名 / Artwork, examples, and product names
 
 - [Pointer.ico](src/Pointer.ico) 由项目的 [IconDesign.cs](src/IconDesign.cs) 绘制。说明图片来自项目测试窗口和虚构点位。 The icon has an in-repository drawing source. Documentation images show synthetic test data in the project's own UI.
