@@ -22,6 +22,10 @@ hotkeys.ini*
 *.qcow2
 __pycache__/
 *.pyc
+/linux/plans*.json
+/linux/hotkeys*.json
+/linux/config.toml
+*.tar.gz
 
 # Build, test and packaging outputs / 构建、测试及发布产物
 [Bb]in/
