@@ -105,6 +105,34 @@ public static class PlanTests
             }
     }
 
+    private static void BackgroundCopyTitles(string folder)
+    {
+        const string target = "\U0001F3AF";
+        string path = Path.Combine(folder, "copy-titles.xml");
+        var library = new Library();
+        string original = new string('a', 26) + target;
+        library.Items.Add(new NamedPlan { Title = original });
+        library.Items.Add(new NamedPlan { Title = library.BackgroundCopyTitle() });
+        Check(library.Items[1].Title == new string('a', 26) + " · 后台",
+              "copy suffix must not split a surrogate pair");
+
+        string shorter = new string('b', 24) + target;
+        library.Items.Add(new NamedPlan { Title = shorter });
+        library.Selected = 2;
+        library.Items.Add(new NamedPlan { Title = library.BackgroundCopyTitle() });
+        library.Items.Add(new NamedPlan { Title = library.BackgroundCopyTitle() });
+        Check(library.Items[3].Title == shorter + " · 后台" &&
+              library.Items[4].Title == new string('b', 24) + " · 后台 2",
+              "preserve emoji when it fits but never split it for a numbered copy");
+
+        Plans.Save(path, library);
+        string warning;
+        Library saved = Plans.Load(path, out warning);
+        Check(warning == null && saved.Items[0].Title == original &&
+              saved.Items.Select(p => p.Title).SequenceEqual(library.Items.Select(p => p.Title)),
+              "copy titles must leave the entire library readable");
+    }
+
     private static void Migration(string folder)
     {
         const string legacy =
@@ -282,7 +310,7 @@ public static class PlanTests
         if (!Directory.Exists(root)) throw new DirectoryNotFoundException("Run from the project directory.");
         string folder = Path.Combine(root, "PlanTests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
-        try { Storage(folder); Migration(folder); LockedAtStartup(folder); }
+        try { Storage(folder); Migration(folder); LockedAtStartup(folder); BackgroundCopyTitles(folder); }
         finally
         {
             foreach (string file in Directory.GetFiles(folder)) File.Delete(file);
